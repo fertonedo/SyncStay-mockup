@@ -1,1 +1,201 @@
+Student: Konstantinos Angelos Kappos (Κάππος Κωνσταντίνος Άγγελος)
 
+Application: SyncStay — AI Arrival Prediction & Smart Hospitality Dashboard
+
+GitHub Repository: https://github.com/fertonedo/SyncStay-mockup
+
+Version: V1 → V2
+
+1. Executive Summary & Testing Methodology
+
+To evaluate SyncStay V1 (a single-property mobile dashboard prototype centered on AI arrival prediction, smart lockbox syncing, and cleaning crew coordination), the public GitHub repository was shared with peer review teams without prior explanation of the app's mechanics.
+
+Each team was asked to explore the prototype independently and answer 8 structured questions covering the four core usability prompts (target audience, initial actions, friction/confusion points, and missing features) alongside four SyncStay-specific follow-ups (what worked best, what to change/remove, clarity of the AI prediction & recalculation flow, and realism for managing real hospitality properties).
+
+Four detailed reviews were collected and synthesized. The feedback revealed strong validation of SyncStay's core value proposition (connecting predicted arrival times to lockbox windows, cleaning schedules, and guest messaging), while uncovering two critical UI state-sync bugs and a unanimous need to evolve SyncStay from a single-guest screen into a multi-property host operations dashboard.
+
+2. Detailed Feedback Collected by Reviewer Team
+
+Team 1 — Αλέξανδρος Ψωμαδέλλης
+
+Perceived Target Audience: Hotel and Airbnb owners/managers who need to monitor guest arrivals.
+
+First Action Taken: Checked the guest's current arrival status and expected time of arrival (ETA).
+
+Friction / Hesitation: No major navigation blockers, but wanted clearer insight into how the predicted arrival time is calculated.
+
+What They Liked Most: The AI Arrival Prediction feature.
+
+Suggested Additions & Changes:
+
+Add a live map showing the guest's location.
+
+Add a history of previous arrivals.
+
+Provide more details explaining the delay.
+
+Present the most important operational information more clearly.
+
+For multi-property realism: include a list of all available properties, bookings, arrivals, and departures.
+
+Team 2 — Elevtherios Athanasiou Rigas
+
+Perceived Target Audience: Short-term rental (Airbnb) hosts, specifically those managing more than one property who require stronger organization.
+
+First Action Taken: Clicked Recalculate Prediction, which worked smoothly.
+
+Friction / Hesitation: Did not hesitate on any action.
+
+What They Liked Most: The automated message draft for communicating with the guest.
+
+Suggested Additions & Changes:
+
+Add a "My Properties" overview page as the new Home screen, showing live notifications (e.g., "Guest Alex S. is expected to be delayed 45 minutes at Sunset Property"), and turn the V1 screen into each individual property's detail page.
+
+Add a Visitor/Guest Dashboard where guests can make self-service requests (e.g., requesting a +30 min late check-out).
+
+Felt the reason for the delay did not add much practical value, but recommended adding a map so the host can guide a guest who gets lost on the way.
+
+Team 3 — Thaleia Giannakopoulou
+
+Perceived Target Audience: Tourist accommodation and hotel owners/managers managing guest arrivals.
+
+First Action Taken: Read the dashboard information and clicked Recalculate Prediction to observe how the predicted ETA and connected automations reacted.
+
+Friction / Hesitation: Found navigation simple and easy to understand, though the V1 app felt quite brief.
+
+What They Liked Most: Linking the predicted arrival time directly to operational tools (Smart Lockbox access window and Cleaning Crew updates), as well as personalized guest messaging.
+
+Suggested Additions & Changes:
+
+Add a Host Profile section (since hosts typically manage multiple properties and guests simultaneously).
+
+Add a Calendar displaying scheduled arrivals and departures.
+
+Show a calculation timeline breaking down transport delay, port arrival time, and estimated transfer time to the property.
+
+Enable switching between different properties inside the same dashboard, and display guest count and check-out dates/times.
+
+Recommended keeping all existing V1 features intact.
+
+Team 4 — Margarita Zintrou
+
+Perceived Target Audience: Hotel and short-term rental (Airbnb) managers tracking guest arrival times and communicating unexpected changes.
+
+First Action Taken: Checked Alex's original check-in (15:00) vs. predicted arrival (15:15), then clicked Recalculate Prediction and observed the update to 16:45 due to the ferry delay.
+
+Friction / Bugs Discovered:
+
+State Bug #1 (Status Badge): When recalculating back to 15:15 (ferry back on schedule), the "Delayed" badge next to Alex's name remained stuck instead of switching to On Schedule.
+
+State Bug #2 (Stale Message Draft): When the ferry returned to schedule, opening Message Guest still showed the pre-written message mentioning wind delays—creating a risk of hosts accidentally sending confusing information.
+
+What They Liked Most: Seeing the prediction alongside its immediate operational impact on one screen (e.g., knowing the Smart Lockbox shifted to 16:30–18:30 so they can instantly inform the guest).
+
+Suggested Additions & Changes:
+
+Add an immediate notification/alert when an ETA shifts significantly (e.g., "Alex's arrival changed from 16:45 to 15:15"), useful when the host is busy assisting another guest.
+
+For multi-property realism: display a list of today's arrivals sorted by time, a filter by property, and per-booking details including room/unit name, guest count, cleaning completion status, and whether entry instructions have been sent.
+
+3. Cross-Team Synthesis
+
+Reviewing all four teams together revealed four clear priorities for V2:
+
+Multi-Property Architecture (4/4 teams): Every single team emphasized that real hosts manage multiple units and need an aggregated home screen sorted by ETA before drilling into a specific guest.
+
+AI Transparency & Wayfinding (3/4 teams): Users loved the AI ETA concept, but wanted to see how the time was derived (timeline breakdown) and where the guest is (map view).
+
+State Consistency & Trust (Team 4): Fixing the stale "Delayed" badge and outdated message template was essential—if automations fall out of sync, hosts lose trust in the app.
+
+End-to-End Operational Context (3/4 teams): Hosts needed upcoming reservation calendars, pre-arrival details (room, guest count, cleaning, entry guide status), a host profile, and basic guest-side interaction.
+
+4. Changes Implemented in SyncStay V2 (Description & Justification)
+
+Based on the feedback above, SyncStay V2 (index.html) was redesigned and expanded with the following justified improvements:
+
+4.1. New Multi-Property Home Screen ("My Properties")
+
+Feedback Addressed: Teams 1, 2, 3, and 4.
+
+What Changed: Replaced the single-guest landing screen with a Properties Overview displaying top summary KPIs (Arrivals, Delayed, Rooms Ready), a dynamic Live Arrival Alert banner (e.g., "Alex S. is delayed at Sunset Property — New ETA: 16:45"), status filter pills (All / Delayed / On Time), a Property Filter dropdown, and today's arrivals automatically sorted by ETA. Each card shows the property name, room/unit (Suite 2A, Penthouse B, Garden Unit), guest count, live ETA, cleaning status, and entry-instruction status.
+
+Additional Enhancement: Added an interactive + Add Property modal so hosts can register new properties/arrivals and immediately see them synced across the overview, filters, AI detail screen, and calendar.
+
+Justification: Directly reflects how real Airbnb/boutique hotel hosts triage their day—spotting which arrival needs attention first before drilling into an individual property's V1-style detail view.
+
+4.2. Full State Synchronization & ETA Change Notifications (Bug Fixes)
+
+Feedback Addressed: Team 4 (Bugs #1 & #2 + Notification request).
+
+What Changed: Refactored the Recalculate ETA logic so every dependent element updates atomically:
+
+The guest badge dynamically toggles between Delayed and On Schedule.
+
+The Message Guest modal dynamically generates either a delay-reassurance draft or an on-schedule welcome draft matching the live state.
+
+A prominent live notification banner pops up showing the exact transition (e.g., "Alex S.'s arrival changed from 16:45 → 15:15. Lockbox & Cleaning updated.").
+
+Justification: Eliminates user confusion and prevents hosts from accidentally sending contradictory messages to guests.
+
+4.3. AI Calculation Timeline & Live Route Map
+
+Feedback Addressed: Teams 1, 2, and 3.
+
+What Changed: Inside the AI Arrival Prediction card on each property's detail page, added a segmented toggle between:
+
+Timeline View: Step-by-step calculation breakdown showing transport departure/delay, hub arrival, and final transfer time to the property.
+
+Live Map View: Stylized transit tracker showing distance remaining, current leg, pulsing guest pin, and a Send Guide button to share turn-by-turn directions with lost guests.
+
+Justification: Builds user trust in the AI prediction ("explainable AI") while giving hosts a practical way to assist guests during the last mile.
+
+4.4. Interactive Monthly Calendar, Pre-Arrival Details & Arrival History
+
+Feedback Addressed: Teams 1 and 3.
+
+What Changed: Added a dedicated Schedule tab featuring:
+
+A full interactive December 2026 monthly calendar with color-coded arrival (teal) and departure (indigo) indicators.
+
+Clickable reservation cards that open a Reservation Details modal displaying stay dates, booking channel, transport info, lockbox schedule, cleaning turnover, guest notes/requests, and a one-tap Send Guide button for pre-arrival preparation.
+
+A Past Arrivals & AI Accuracy history log showing predicted vs. actual arrival times.
+
+Justification: Gives hosts forward visibility for upcoming turnovers and backward evidence of the AI engine's reliability.
+
+4.5. Host Profile & Embedded Guest Portal Preview
+
+Feedback Addressed: Teams 2 and 3.
+
+What Changed:
+
+Made the top-right profile icon open a Host Profile & Settings view with portfolio KPIs, interactive automation toggles (Lockbox Auto-Sync, Cleaning Crew Alerts, ETA Push Alerts), and connected channel statuses (Airbnb, Booking.com, Smart Lockbox API).
+
+Added a Guest Request card on the host overview (Elena M. requesting a +30 min late check-out) with Approve/Decline actions that sync to the calendar, plus a Guest View preview mode where reviewers can test submitting the late check-out request and sharing a live pin from the visitor's perspective.
+
+Justification: Completes the host workspace identity and demonstrates two-way host–guest coordination without breaking the host-first focus.
+
+5. Suggestions Not Followed or Scoped Differently (and Why)
+
+Removing the Delay Reason (Team 2):
+
+Feedback: Team 2 felt that showing the reason for a delay did not add much value.
+
+Decision & Justification: Kept (and structured cleanly inside the Timeline/AI card). Three other teams (Teams 1, 3, and 4) specifically appreciated or requested more context on why an arrival shifted (e.g., ferry wind delay vs. highway traffic), because knowing the cause helps hosts judge whether a delay might worsen and write empathetic messages to guests.
+
+Real-Time Live GPS / External API Integrations (Teams 1 & 2):
+
+Feedback: Requests for live guest GPS tracking on a real map and live ferry/flight feeds.
+
+Decision & Justification: Simulated via an interactive SVG route map and state toggle. Because SyncStay V2 is a client-side HTML/JS mockup for UX validation, integrating paid third-party aviation/marine APIs and continuous GPS tracking (which also raises guest privacy/consent considerations) is out of scope for this phase.
+
+Separate Standalone Guest Mobile App (Team 2):
+
+Feedback: Building a full visitor-side application alongside the host app.
+
+Decision & Justification: Scoped to a lightweight Guest Portal Preview. SyncStay's core value proposition is operational relief for hosts. Rather than diluting the prototype into two separate apps, we embedded a focused guest preview demonstrating the highest-value guest interactions (lockbox code, live ETA sync, +30 min late check-out request, and location pin sharing).
+
+6. Conclusion
+
+Peer testing transformed SyncStay from a single-screen concept into a cohesive, multi-property host operations prototype. Every bug reported by reviewers has been resolved, and all high-impact usability suggestions have been implemented and pushed to the V2 GitHub repository.
