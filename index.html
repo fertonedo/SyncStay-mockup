@@ -3,25 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SyncStay Host Dashboard</title>
+    <title>SyncStay V2 — Host Dashboard</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #e5e7eb;
+            background-color: #e2e8f0;
         }
-        .btn-press:active { transform: scale(0.98); }
+
         .spinner {
             border: 2px solid rgba(255,255,255,0.3);
             border-radius: 50%;
             border-top: 2px solid #ffffff;
-            width: 18px;
-            height: 18px;
+            width: 16px;
+            height: 16px;
             animation: spin 0.8s linear infinite;
             display: inline-block;
         }
@@ -29,166 +29,733 @@
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
         }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(0.9); opacity: 0.8; }
+            100% { transform: scale(2.1); opacity: 0; }
+        }
+        .map-pin-ring {
+            animation: pulse-ring 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
     </style>
 </head>
-<body class="flex justify-center items-center min-h-screen p-4 bg-slate-100">
+<body class="flex justify-center items-center min-h-screen p-4 bg-slate-200">
 
     <!-- Phone Container -->
-    <div class="relative w-full max-w-[400px] h-[800px] bg-slate-50 rounded-[3rem] shadow-2xl overflow-hidden border-[12px] border-slate-800 flex flex-col">
-        
-        <!-- Success Toast -->
-        <div id="toast" class="absolute top-12 left-1/2 -translate-x-1/2 bg-slate-800 text-white px-5 py-2.5 rounded-full text-sm font-semibold shadow-xl z-50 opacity-0 pointer-events-none transition-all duration-300 transform -translate-y-6 flex items-center gap-2 border border-slate-700">
-            <i class="fa-solid fa-check-circle text-emerald-400"></i> Message Sent!
+    <div class="relative w-full max-w-[410px] h-[820px] bg-slate-50 rounded-[3rem] shadow-2xl overflow-hidden border-[12px] border-slate-900 flex flex-col">
+
+        <!-- Live Notification / Toast Banner -->
+        <div id="toast" class="absolute top-4 left-4 right-4 bg-slate-900 text-white px-4 py-3 rounded-2xl text-xs font-medium shadow-2xl z-50 opacity-0 pointer-events-none transition-all duration-300 transform -translate-y-6 flex items-start gap-3 border border-slate-700">
+            <div id="toast-icon-wrap" class="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <i id="toast-icon" class="fa-solid fa-check"></i>
+            </div>
+            <div class="flex-1">
+                <div id="toast-title" class="font-bold text-white text-xs">Updated</div>
+                <div id="toast-msg" class="text-slate-300 text-[11px] leading-snug mt-0.5">Action completed.</div>
+            </div>
         </div>
 
         <!-- Header -->
-        <header class="bg-gradient-to-r from-blue-700 to-teal-500 text-white pt-10 pb-5 px-6 shadow-lg z-10 flex-shrink-0 rounded-b-3xl">
+        <header class="bg-gradient-to-r from-blue-700 via-blue-600 to-teal-500 text-white pt-9 pb-4 px-5 shadow-lg z-10 flex-shrink-0 rounded-b-3xl">
             <div class="flex justify-between items-center">
-                <h1 class="text-xl font-bold tracking-wide">SyncStay</h1>
-                <div class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center backdrop-blur-sm border border-white/30 shadow-inner">
-                    <i class="fa-solid fa-user-tie text-sm"></i>
+                <div class="flex items-center gap-2.5">
+                    <button id="back-btn" onclick="switchTab('overview')" class="hidden w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition">
+                        <i class="fa-solid fa-arrow-left text-xs"></i>
+                    </button>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-lg font-extrabold tracking-tight">SyncStay</h1>
+                            <span class="text-[10px] font-bold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">V2</span>
+                        </div>
+                        <p id="header-subtitle" class="text-teal-50 text-xs font-medium">My Properties · 3 Active</p>
+                    </div>
                 </div>
+                <button id="profile-header-btn" onclick="switchTab('profile')" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center backdrop-blur-sm border border-white/30 shadow-inner transition" title="Host Profile">
+                    <i class="fa-solid fa-user-tie text-sm"></i>
+                </button>
             </div>
-            <p class="text-teal-50 text-sm mt-1 font-medium">Host Dashboard</p>
         </header>
 
-        <!-- Main Content (Scrollable) -->
-        <main class="phone-screen flex-1 overflow-y-auto p-5 pb-32 space-y-6">
-            <!-- Guest Card -->
-            <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex items-center gap-4 transition hover:shadow-md">
-                <div class="w-14 h-14 rounded-full bg-blue-50 flex items-center justify-center text-blue-500 flex-shrink-0 shadow-inner">
-                    <i class="fa-solid fa-plane-arrival text-xl"></i>
+        <!-- ==================== VIEW 1: MULTI-PROPERTY OVERVIEW ==================== -->
+        <main id="view-overview" class="flex-1 overflow-y-auto no-scrollbar p-4 pb-24 space-y-4">
+
+            <!-- Dynamic Live Alert Banner -->
+            <div id="overview-alert" onclick="openProperty('sunset')" class="cursor-pointer bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex items-start gap-3 shadow-sm hover:shadow transition">
+                <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <i class="fa-solid fa-bell text-sm"></i>
                 </div>
-                <div>
-                    <h2 class="text-slate-800 font-bold text-lg">Alex S.</h2>
-                    <p class="text-slate-500 text-sm">Traveling to <span class="font-semibold text-teal-600">Sunset Property</span></p>
-                    <div class="mt-2 inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700 border border-amber-200">
-                        <i class="fa-solid fa-triangle-exclamation mr-1.5"></i> Delayed
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Live Arrival Alert</span>
+                        <span class="text-[10px] text-amber-600 font-semibold">Tap to view →</span>
+                    </div>
+                    <p id="overview-alert-text" class="text-xs text-slate-700 font-medium mt-0.5 leading-snug">
+                        Alex S. is delayed ~45 mins at <b>Sunset Property</b> (New ETA: 16:45).
+                    </p>
+                </div>
+            </div>
+
+            <!-- Quick Summary Stats -->
+            <div class="grid grid-cols-3 gap-2.5">
+                <div class="bg-white rounded-2xl p-3 border border-slate-100 shadow-sm text-center">
+                    <div id="stat-total" class="text-lg font-extrabold text-slate-800">3</div>
+                    <div class="text-[11px] font-medium text-slate-500">Arrivals</div>
+                </div>
+                <div class="bg-white rounded-2xl p-3 border border-slate-100 shadow-sm text-center">
+                    <div id="stat-delayed" class="text-lg font-extrabold text-amber-600">1</div>
+                    <div class="text-[11px] font-medium text-slate-500">Delayed</div>
+                </div>
+                <div class="bg-white rounded-2xl p-3 border border-slate-100 shadow-sm text-center">
+                    <div id="stat-ready" class="text-lg font-extrabold text-emerald-600">2</div>
+                    <div class="text-[11px] font-medium text-slate-500">Rooms Ready</div>
+                </div>
+            </div>
+
+            <!-- Filter Pills & Property Filter -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+                        <button onclick="setFilter('all')" id="filter-all" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white shadow-sm whitespace-nowrap transition">All (3)</button>
+                        <button onclick="setFilter('delayed')" id="filter-delayed" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 whitespace-nowrap transition">Delayed</button>
+                        <button onclick="setFilter('ontime')" id="filter-ontime" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 whitespace-nowrap transition">On Time</button>
+                    </div>
+                    <select id="property-filter" onchange="setPropertyFilter(this.value)" class="bg-white border border-slate-200 text-slate-700 text-[11px] font-semibold rounded-full px-2.5 py-1.5 shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer">
+                        <option value="all">All Properties</option>
+                        <option value="sunset">Sunset Property</option>
+                        <option value="aegean">Aegean Loft</option>
+                        <option value="olive">Olive Villa</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Today's Arrivals List (Sorted by ETA) -->
+            <section>
+                <div class="flex items-center justify-between mb-2.5 px-1">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Today's Arrivals · Sorted by ETA</h2>
+                    <button onclick="openAddPropertyModal()" class="text-[11px] font-bold text-white bg-teal-600 hover:bg-teal-700 px-2.5 py-1 rounded-full shadow-sm transition flex items-center gap-1">
+                        <i class="fa-solid fa-plus text-[9px]"></i> Add Property
+                    </button>
+                </div>
+                <div id="properties-list" class="space-y-3">
+                    <!-- Dynamically rendered -->
+                </div>
+            </section>
+
+            <!-- Guest Side Request Card (Late Check-out) -->
+            <section id="guest-request-card" class="bg-gradient-to-r from-indigo-50 to-blue-50 border border-indigo-100 rounded-2xl p-4 shadow-sm">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-700 flex items-center gap-1.5">
+                        <i class="fa-solid fa-clock-rotate-left"></i> Guest Request
+                    </span>
+                    <button onclick="switchTab('guest')" class="text-[10px] font-bold text-indigo-600 bg-white/80 hover:bg-white px-2 py-0.5 rounded-full border border-indigo-200 transition">
+                        <i class="fa-solid fa-mobile-screen mr-1"></i>Guest View →
+                    </button>
+                </div>
+                <p id="guest-request-text" class="text-xs text-slate-700 leading-relaxed mb-3">
+                    <b>Elena M.</b> (Aegean Loft) requested a <b>+30 min late check-out</b> (11:30 instead of 11:00) on Sunday.
+                </p>
+                <div id="guest-request-actions" class="flex gap-2">
+                    <button onclick="handleGuestRequest(true)" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2 rounded-xl transition shadow-sm">
+                        <i class="fa-solid fa-check mr-1"></i> Approve
+                    </button>
+                    <button onclick="handleGuestRequest(false)" class="flex-1 bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 text-xs font-bold py-2 rounded-xl transition">
+                        Decline
+                    </button>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- ==================== VIEW 2: PROPERTY DETAIL DASHBOARD ==================== -->
+        <main id="view-detail" class="hidden flex-1 overflow-y-auto no-scrollbar p-4 pb-40 space-y-4">
+
+            <!-- Guest & Booking Summary Card -->
+            <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+                <div class="flex items-start gap-3.5">
+                    <div id="detail-avatar" class="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center text-blue-600 flex-shrink-0">
+                        <i class="fa-solid fa-ship text-lg"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <h2 id="detail-guest" class="text-slate-900 font-bold text-base truncate">Alex S.</h2>
+                            <span id="detail-status-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700 border border-amber-200">
+                                <i class="fa-solid fa-triangle-exclamation mr-1 text-[10px]"></i> Delayed
+                            </span>
+                        </div>
+                        <p class="text-slate-500 text-xs mt-0.5">
+                            <span id="detail-property" class="font-semibold text-teal-600">Sunset Property</span> · <span id="detail-room">Suite 2A</span>
+                        </p>
+                        <!-- Realistic Host Metadata Row -->
+                        <div class="mt-2.5 pt-2.5 border-t border-slate-100 flex flex-wrap gap-2 text-[11px] text-slate-600">
+                            <span class="bg-slate-100 px-2 py-0.5 rounded-md font-medium"><i class="fa-solid fa-users text-slate-400 mr-1"></i><span id="detail-guests-count">2 Guests</span></span>
+                            <span class="bg-slate-100 px-2 py-0.5 rounded-md font-medium"><i class="fa-solid fa-calendar-xmark text-slate-400 mr-1"></i>Out: <span id="detail-checkout">Fri 11:00</span></span>
+                            <span id="detail-instructions-badge" class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-md font-semibold">
+                                <i class="fa-solid fa-key mr-1"></i>Entry Info Sent
+                            </span>
+                        </div>
                     </div>
                 </div>
             </section>
 
-            <!-- Predictive Engine Card -->
-            <section class="bg-gradient-to-br from-slate-900 via-blue-900 to-teal-900 rounded-2xl p-5 shadow-xl text-white relative overflow-hidden transition-all duration-300 border border-slate-700" id="predictive-card">
-                <i class="fa-solid fa-bolt absolute -top-4 -right-4 text-8xl text-white/5 transform rotate-12"></i>
-                <div class="flex items-center justify-between mb-4 relative z-10">
-                    <h3 class="font-semibold text-teal-300 flex items-center gap-2">
+            <!-- Predictive Engine Card (With Timeline & Live Map Toggle) -->
+            <section class="bg-gradient-to-br from-slate-900 via-blue-950 to-teal-900 rounded-2xl p-4 shadow-xl text-white relative overflow-hidden border border-slate-700">
+                <div class="flex items-center justify-between mb-3 relative z-10">
+                    <h3 class="font-semibold text-teal-300 text-sm flex items-center gap-1.5">
                         <i class="fa-solid fa-wand-magic-sparkles text-amber-300"></i> AI Arrival Prediction
                     </h3>
-                    <span class="text-xs bg-teal-500/20 px-2 py-1 rounded border border-teal-500/40 text-teal-100 shadow-sm">Active</span>
-                </div>
-                <div class="space-y-4 relative z-10">
-                    <div class="flex justify-between items-end border-b border-white/10 pb-3">
-                        <div class="text-sm text-slate-300">Original Check-in</div>
-                        <div class="text-lg font-medium text-slate-400 line-through">15:00</div>
+                    <!-- Sub-view Switcher: Timeline vs Map -->
+                    <div class="bg-black/30 p-0.5 rounded-lg flex text-[11px] font-semibold border border-white/10">
+                        <button id="subtab-timeline" onclick="setAiSubtab('timeline')" class="px-2.5 py-1 rounded-md bg-teal-500 text-white transition">Timeline</button>
+                        <button id="subtab-map" onclick="setAiSubtab('map')" class="px-2.5 py-1 rounded-md text-slate-300 hover:text-white transition">Live Map</button>
                     </div>
+                </div>
+
+                <!-- Main ETA Row -->
+                <div class="flex justify-between items-end border-b border-white/10 pb-3 mb-3 relative z-10">
                     <div>
-                        <div class="text-sm text-slate-300 mb-2">Live Transport Data</div>
-                        <div class="bg-black/20 rounded-lg p-3 text-sm flex items-start gap-3 border border-white/10">
-                            <i class="fa-solid fa-ship mt-0.5 text-teal-400"></i>
-                            <span id="transport-status">Ferry delayed ~45 mins due to high winds.</span>
+                        <div class="text-[11px] text-teal-200">Predicted Arrival</div>
+                        <div class="text-3xl font-extrabold text-white flex items-center gap-2 mt-0.5">
+                            <span id="predicted-time">16:45</span>
+                            <i class="fa-solid fa-arrow-trend-down text-base text-rose-400" id="trend-icon"></i>
                         </div>
                     </div>
-                    <div class="pt-2">
-                        <div class="text-sm text-teal-200 mb-1">Predicted Arrival at Property</div>
-                        <div class="text-4xl font-bold text-white flex items-center gap-3 drop-shadow-md">
-                            <span id="predicted-time">16:45</span>
-                            <i class="fa-solid fa-arrow-trend-down text-xl text-rose-400" id="trend-icon"></i>
+                    <div class="text-right">
+                        <div class="text-[11px] text-slate-400">Original Check-in</div>
+                        <div id="original-time" class="text-base font-semibold text-slate-300 line-through">15:00</div>
+                    </div>
+                </div>
+
+                <!-- Live Transport Summary -->
+                <div class="bg-black/25 rounded-xl p-2.5 text-xs flex items-start gap-2.5 border border-white/10 mb-3 relative z-10">
+                    <i id="transport-icon" class="fa-solid fa-ship mt-0.5 text-teal-400"></i>
+                    <span id="transport-status" class="text-slate-100 leading-snug">Ferry delayed ~45 mins due to high winds.</span>
+                </div>
+
+                <!-- SUBTAB A: How it's calculated (Timeline) -->
+                <div id="ai-panel-timeline" class="relative z-10 space-y-2 pt-1">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-teal-300/80">Calculation Breakdown</div>
+                    <div id="timeline-steps" class="space-y-2 text-xs">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+
+                <!-- SUBTAB B: Live Guest Route Map -->
+                <div id="ai-panel-map" class="hidden relative z-10 pt-1">
+                    <div class="bg-slate-950/60 border border-white/10 rounded-xl p-3 relative overflow-hidden">
+                        <div class="flex justify-between items-center text-[11px] mb-2">
+                            <span class="text-teal-300 font-semibold"><i class="fa-solid fa-location-crosshairs mr-1"></i>Live Transit Tracker</span>
+                            <span id="map-distance" class="text-slate-300 font-medium">14.2 km away</span>
+                        </div>
+                        <!-- Stylized Route Map SVG -->
+                        <svg viewBox="0 0 320 96" class="w-full h-24 rounded-lg bg-slate-900/90 border border-white/5">
+                            <!-- Subtle Grid -->
+                            <path d="M0 32 H320 M0 64 H320 M80 0 V96 M160 0 V96 M240 0 V96" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+                            <!-- Route Path -->
+                            <path d="M36 68 Q 115 18, 175 50 T 284 32" fill="none" stroke="rgba(45,212,191,0.3)" stroke-width="4" stroke-dasharray="6 5"/>
+                            <path id="map-progress-path" d="M36 68 Q 115 18, 175 50" fill="none" stroke="#2dd4bf" stroke-width="4" stroke-linecap="round"/>
+                            <!-- Start Point (Port/Airport) -->
+                            <circle cx="36" cy="68" r="5" fill="#94a3b8"/>
+                            <text x="36" y="86" fill="#94a3b8" font-size="9" text-anchor="middle" font-family="Inter">Port</text>
+                            <!-- Guest Moving Pin -->
+                            <g id="map-guest-pin" transform="translate(175, 50)">
+                                <circle cx="0" cy="0" r="10" fill="#f59e0b" opacity="0.25" class="map-pin-ring"/>
+                                <circle cx="0" cy="0" r="6" fill="#f59e0b" stroke="#ffffff" stroke-width="2"/>
+                            </g>
+                            <!-- Destination (Property) -->
+                            <circle cx="284" cy="32" r="6" fill="#10b981" stroke="#ffffff" stroke-width="2"/>
+                            <text x="276" y="18" fill="#a7f3d0" font-size="9" text-anchor="middle" font-family="Inter" font-weight="600">Property</text>
+                        </svg>
+                        <div class="mt-2.5 flex items-center justify-between">
+                            <span id="map-leg-label" class="text-[11px] text-slate-300">Currently on Ferry · Transfer next</span>
+                            <button onclick="sendDirectionsToast()" class="text-[11px] font-bold bg-teal-500/20 hover:bg-teal-500/30 text-teal-200 px-2.5 py-1 rounded-lg border border-teal-400/30 transition">
+                                <i class="fa-solid fa-diamond-turn-right mr-1"></i>Send Guide
+                            </button>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <!-- Automations Section -->
-            <section>
-                <h3 class="text-slate-700 font-bold mb-3 px-1 text-xs uppercase tracking-wider">Active Automations</h3>
-                <div class="space-y-3">
-                    <!-- Lockbox -->
-                    <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-100 flex items-start gap-4 transition hover:shadow-md">
-                        <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center flex-shrink-0 mt-0.5 shadow-inner">
-                            <i class="fa-solid fa-lock text-lg"></i>
+            <!-- Active Automations -->
+            <section class="space-y-2.5">
+                <h3 class="text-slate-500 font-bold px-1 text-xs uppercase tracking-wider">Synced Automations</h3>
+
+                <!-- Lockbox -->
+                <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100 flex items-start gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center flex-shrink-0">
+                        <i class="fa-solid fa-lock text-base"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex justify-between items-center">
+                            <h4 class="font-bold text-slate-800 text-sm">Smart Lockbox</h4>
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                         </div>
-                        <div class="flex-1">
-                            <div class="flex justify-between items-center mb-1">
-                                <h4 class="font-semibold text-slate-800">Smart Lockbox</h4>
-                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)] animate-pulse"></span>
-                            </div>
-                            <p class="text-xs text-slate-500 mb-3">Access window dynamically adjusted.</p>
-                            <div class="bg-slate-50 rounded-lg p-2.5 text-sm border border-slate-100 flex justify-between items-center">
-                                <span class="text-slate-500 text-xs font-medium">New Window:</span>
-                                <span class="font-bold text-teal-700" id="lockbox-window">16:30 - 18:30</span>
-                            </div>
+                        <p class="text-[11px] text-slate-500 mb-2">Access window auto-synced with ETA.</p>
+                        <div class="bg-slate-50 rounded-lg px-2.5 py-1.5 text-xs border border-slate-100 flex justify-between items-center">
+                            <span class="text-slate-500 font-medium">Active Window:</span>
+                            <span class="font-bold text-teal-700" id="lockbox-window">16:30 - 18:30</span>
                         </div>
                     </div>
-                    <!-- Cleaning Crew -->
-                    <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-100 flex items-start gap-4 transition hover:shadow-md">
-                        <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center flex-shrink-0 mt-0.5 shadow-inner">
-                            <i class="fa-solid fa-broom text-lg"></i>
+                </div>
+
+                <!-- Cleaning Crew -->
+                <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100 flex items-start gap-3">
+                    <div id="cleaning-icon-box" class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center flex-shrink-0">
+                        <i class="fa-solid fa-broom text-base"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex justify-between items-center">
+                            <h4 class="font-bold text-slate-800 text-sm">Cleaning Crew</h4>
+                            <span id="cleaning-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
                         </div>
-                        <div class="flex-1">
-                            <div class="flex justify-between items-center mb-1">
-                                <h4 class="font-semibold text-slate-800">Cleaning Crew</h4>
-                                <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.6)]"></span>
-                            </div>
-                            <p class="text-xs text-slate-500 mb-2">Alert sent: Extended prep time granted.</p>
-                            <div class="mt-1 text-xs font-semibold text-amber-800 bg-amber-100 border border-amber-200 inline-block px-2.5 py-1 rounded-md shadow-sm">
-                                Status: Unrushed (Until 16:15)
-                            </div>
+                        <p id="cleaning-desc" class="text-[11px] text-slate-500 mb-2">Alert sent: Extended prep time granted.</p>
+                        <div id="cleaning-badge" class="text-[11px] font-semibold text-amber-800 bg-amber-100 border border-amber-200 inline-block px-2.5 py-0.5 rounded-md">
+                            Status: Unrushed (Until 16:15)
                         </div>
                     </div>
                 </div>
             </section>
         </main>
 
-        <!-- Floating Action Buttons -->
-        <div class="absolute bottom-0 w-full bg-white/95 backdrop-blur-md border-t border-slate-200 p-4 pb-6 shadow-[0_-10px_15px_-3px_rgba(0,0,0,0.05)] z-20 space-y-3 rounded-b-[2.5rem]">
-            <button id="recalculate-btn" onclick="recalculatePrediction()" class="w-full bg-gradient-to-r from-teal-500 to-emerald-500 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-teal-500/30 hover:shadow-teal-500/50 transform hover:-translate-y-0.5 transition-all duration-200 flex justify-center items-center gap-2 btn-press">
+        <!-- Detail View Floating Action Buttons -->
+        <div id="detail-actions" class="hidden absolute bottom-[64px] w-full bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-3 z-20 flex gap-2.5 shadow-[0_-6px_15px_rgba(0,0,0,0.04)]">
+            <button id="recalculate-btn" onclick="recalculatePrediction()" class="flex-1 bg-gradient-to-r from-teal-500 to-emerald-500 text-white font-bold py-3 rounded-xl shadow-md shadow-teal-500/20 hover:opacity-95 transition flex justify-center items-center gap-2 text-xs">
                 <i class="fa-solid fa-rotate-right" id="recalc-icon"></i>
-                <span id="recalc-text">Recalculate Prediction</span>
+                <span id="recalc-text">Recalculate ETA</span>
             </button>
-            <button onclick="toggleModal('message-modal')" class="w-full bg-white border-2 border-slate-200 text-slate-700 font-bold py-3 rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-colors flex justify-center items-center gap-2 shadow-sm btn-press">
-                <i class="fa-solid fa-comment-dots text-blue-500"></i> Message Guest
+            <button onclick="openMessageModal()" class="px-4 bg-white border-2 border-slate-200 text-slate-700 font-bold py-3 rounded-xl hover:bg-slate-50 transition flex justify-center items-center gap-1.5 text-xs">
+                <i class="fa-solid fa-comment-dots text-blue-500"></i> Message
             </button>
         </div>
 
+        <!-- ==================== VIEW 3: SCHEDULE & HISTORY ==================== -->
+        <main id="view-schedule" class="hidden flex-1 overflow-y-auto no-scrollbar p-4 pb-24 space-y-5">
+
+            <!-- Full Interactive Monthly Calendar -->
+            <section class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
+                <div class="flex justify-between items-center mb-3">
+                    <div>
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Reservations Calendar</h2>
+                        <div class="text-sm font-extrabold text-slate-900 mt-0.5">December 2026</div>
+                    </div>
+                    <div class="flex items-center gap-2.5 text-[10px] font-semibold text-slate-500">
+                        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-teal-500"></span>In</span>
+                        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-indigo-500"></span>Out</span>
+                    </div>
+                </div>
+
+                <!-- Weekday Headers -->
+                <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400 mb-1.5">
+                    <div>Mo</div><div>Tu</div><div>We</div><div>Th</div><div>Fr</div><div>Sa</div><div>Su</div>
+                </div>
+
+                <!-- Month Grid (Rendered dynamically) -->
+                <div id="calendar-grid" class="grid grid-cols-7 gap-1 text-center">
+                    <!-- JS populates days 1–31 -->
+                </div>
+            </section>
+
+            <!-- Selected Day Reservations -->
+            <section>
+                <div class="flex items-center justify-between mb-2 px-1">
+                    <h3 id="selected-date-label" class="text-xs font-bold uppercase tracking-wider text-slate-500">Wed, Dec 9 · Today</h3>
+                    <span id="selected-date-count" class="text-[11px] font-semibold text-teal-600">3 reservations</span>
+                </div>
+                <div id="schedule-events" class="space-y-2.5">
+                    <!-- Rendered dynamically -->
+                </div>
+            </section>
+
+            <!-- Past Arrivals History -->
+            <section>
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5 px-1">Past Arrivals & AI Accuracy</h2>
+                <div class="space-y-2.5">
+                    <div class="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-sm flex items-center justify-between">
+                        <div>
+                            <div class="font-bold text-slate-800 text-xs">Sofia L. · Sunset Property</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">Predicted: 15:05 · Actual: 15:10</div>
+                        </div>
+                        <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">98% Match</span>
+                    </div>
+                    <div class="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-sm flex items-center justify-between">
+                        <div>
+                            <div class="font-bold text-slate-800 text-xs">Daniel R. · Aegean Loft</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">Predicted: 19:20 · Actual: 19:12</div>
+                        </div>
+                        <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">95% Match</span>
+                    </div>
+                    <div class="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-sm flex items-center justify-between">
+                        <div>
+                            <div class="font-bold text-slate-800 text-xs">Claire V. · Olive Villa</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">Predicted: 13:30 · Actual: 13:45</div>
+                        </div>
+                        <span class="text-[11px] font-bold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-full">91% Match</span>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- ==================== VIEW 4: HOST PROFILE & SETTINGS ==================== -->
+        <main id="view-profile" class="hidden flex-1 overflow-y-auto no-scrollbar p-4 pb-24 space-y-4">
+
+            <!-- Host Identity Card -->
+            <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex items-center gap-3.5">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-600 to-teal-500 text-white flex items-center justify-center text-xl font-extrabold shadow-md flex-shrink-0">
+                    KK
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-slate-900 font-extrabold text-base truncate">Konstantinos K.</h2>
+                        <span class="text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 px-2 py-0.5 rounded-full">PRO HOST</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-0.5">Athens & Cyclades Portfolio</p>
+                    <p class="text-[11px] text-slate-400"><span id="profile-prop-count">3</span> Active Properties · Superhost</p>
+                </div>
+            </section>
+
+            <!-- Portfolio KPIs -->
+            <div class="grid grid-cols-3 gap-2.5">
+                <div class="bg-white rounded-2xl p-3 border border-slate-100 shadow-sm text-center">
+                    <div class="text-base font-extrabold text-slate-900">96%</div>
+                    <div class="text-[10px] font-medium text-slate-500">AI Accuracy</div>
+                </div>
+                <div class="bg-white rounded-2xl p-3 border border-slate-100 shadow-sm text-center">
+                    <div class="text-base font-extrabold text-teal-600">4.9 ★</div>
+                    <div class="text-[10px] font-medium text-slate-500">Check-in Score</div>
+                </div>
+                <div class="bg-white rounded-2xl p-3 border border-slate-100 shadow-sm text-center">
+                    <div class="text-base font-extrabold text-blue-600">14h</div>
+                    <div class="text-[10px] font-medium text-slate-500">Saved / Mo</div>
+                </div>
+            </div>
+
+            <!-- Automation Preferences -->
+            <section class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Automation Rules</h3>
+
+                <label class="flex items-center justify-between gap-3 cursor-pointer">
+                    <div>
+                        <div class="text-xs font-bold text-slate-800">Auto-Sync Smart Lockbox</div>
+                        <div class="text-[11px] text-slate-500">Shift PIN window when ETA changes &gt; 15m</div>
+                    </div>
+                    <input type="checkbox" checked onchange="toggleSetting('Smart Lockbox Auto-Sync', this.checked)" class="w-4 h-4 accent-teal-600 rounded">
+                </label>
+
+                <div class="border-t border-slate-100"></div>
+
+                <label class="flex items-center justify-between gap-3 cursor-pointer">
+                    <div>
+                        <div class="text-xs font-bold text-slate-800">Alert Cleaning Crew</div>
+                        <div class="text-[11px] text-slate-500">Notify staff automatically on guest delays</div>
+                    </div>
+                    <input type="checkbox" checked onchange="toggleSetting('Cleaning Crew Alerts', this.checked)" class="w-4 h-4 accent-teal-600 rounded">
+                </label>
+
+                <div class="border-t border-slate-100"></div>
+
+                <label class="flex items-center justify-between gap-3 cursor-pointer">
+                    <div>
+                        <div class="text-xs font-bold text-slate-800">ETA Change Push Alerts</div>
+                        <div class="text-[11px] text-slate-500">Instant toast when ferry/flight updates</div>
+                    </div>
+                    <input type="checkbox" checked onchange="toggleSetting('ETA Push Alerts', this.checked)" class="w-4 h-4 accent-teal-600 rounded">
+                </label>
+            </section>
+
+            <!-- Connected Channels -->
+            <section class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-2.5">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Connected Channels</h3>
+                <div class="flex items-center justify-between text-xs">
+                    <span class="font-semibold text-slate-700"><i class="fa-brands fa-airbnb text-rose-500 mr-2"></i>Airbnb Sync</span>
+                    <span class="text-[11px] font-bold text-emerald-600">Connected</span>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                    <span class="font-semibold text-slate-700"><i class="fa-solid fa-hotel text-blue-600 mr-2"></i>Booking.com</span>
+                    <span class="text-[11px] font-bold text-emerald-600">Connected</span>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                    <span class="font-semibold text-slate-700"><i class="fa-solid fa-key text-teal-600 mr-2"></i>Smart Lockbox API</span>
+                    <span class="text-[11px] font-bold text-emerald-600">Online</span>
+                </div>
+            </section>
+
+            <div class="space-y-2">
+                <button onclick="switchTab('guest')" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl text-xs shadow-sm transition">
+                    <i class="fa-solid fa-mobile-screen-button mr-1.5"></i> Preview Guest Dashboard
+                </button>
+                <button onclick="switchTab('overview')" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl text-xs shadow-sm transition">
+                    <i class="fa-solid fa-arrow-left mr-1.5"></i> Back to My Properties
+                </button>
+            </div>
+        </main>
+
+        <!-- ==================== VIEW 5: GUEST / VISITOR DASHBOARD ==================== -->
+        <main id="view-guest" class="hidden flex-1 overflow-y-auto no-scrollbar p-4 pb-24 space-y-4">
+
+            <!-- Guest Preview Notice -->
+            <div class="bg-indigo-600 text-white rounded-2xl p-3 flex items-center justify-between shadow-sm">
+                <div class="flex items-center gap-2 text-xs font-semibold">
+                    <i class="fa-solid fa-eye"></i>
+                    <span>Visitor View · Elena M.</span>
+                </div>
+                <button onclick="switchTab('overview')" class="bg-white/20 hover:bg-white/30 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg transition">
+                    Exit Preview
+                </button>
+            </div>
+
+            <!-- Welcome Card -->
+            <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-teal-600 bg-teal-50 px-2 py-0.5 rounded-full border border-teal-100">Confirmed Stay</span>
+                    <span class="text-xs font-bold text-slate-500">4 Guests</span>
+                </div>
+                <h2 class="text-lg font-extrabold text-slate-900">Aegean Loft · Penthouse B</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Wed, Dec 9 (14:30) → Sun, Dec 13 (11:00)</p>
+
+                <div class="mt-3 pt-3 border-t border-slate-100 grid grid-cols-2 gap-2.5">
+                    <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+                        <div class="text-[10px] font-semibold text-slate-400 uppercase">Smart Lockbox</div>
+                        <div class="text-sm font-extrabold text-teal-700 mt-0.5"><i class="fa-solid fa-key mr-1 text-xs"></i>4829#</div>
+                        <div class="text-[10px] text-slate-500">Active 14:00–16:00</div>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+                        <div class="text-[10px] font-semibold text-slate-400 uppercase">Live ETA Sync</div>
+                        <div class="text-sm font-extrabold text-slate-800 mt-0.5"><i class="fa-solid fa-plane-arrival mr-1 text-blue-500 text-xs"></i>14:20</div>
+                        <div class="text-[10px] text-emerald-600 font-semibold">Flight A3-412 On Time</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Late Check-Out Self-Service Request -->
+            <section class="bg-gradient-to-br from-indigo-50 to-blue-50 rounded-2xl p-4 border border-indigo-100 shadow-sm">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <div class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                        <i class="fa-solid fa-clock text-sm"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900">Need Extra Time?</h3>
+                        <p class="text-[11px] text-slate-500">Standard check-out is Sunday at 11:00</p>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-600 mt-2 mb-3 leading-relaxed">
+                    Request a <b>+30 min extension (until 11:30)</b>. Your host and cleaning team will be notified automatically.
+                </p>
+                <button id="guest-checkout-btn" onclick="submitGuestLateCheckout()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-xs shadow-sm transition">
+                    <i class="fa-solid fa-paper-plane mr-1.5"></i> Request +30 Min Late Check-out
+                </button>
+            </section>
+
+            <!-- Quick Help -->
+            <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex items-center justify-between">
+                <div>
+                    <div class="text-xs font-bold text-slate-800">Lost on the way?</div>
+                    <div class="text-[11px] text-slate-500">Share your live pin with the host</div>
+                </div>
+                <button onclick="showToast('Location Shared', 'Your live pin was sent to Konstantinos K. for directions.', 'blue')" class="bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 text-xs font-bold px-3 py-2 rounded-xl transition">
+                    <i class="fa-solid fa-location-dot mr-1"></i> Share Pin
+                </button>
+            </section>
+
+        </main>
+
+        <!-- Bottom Navigation Bar -->
+        <nav class="absolute bottom-0 w-full h-16 bg-white border-t border-slate-200 px-6 flex items-center justify-around z-30 rounded-b-[2.3rem]">
+            <button onclick="switchTab('overview')" id="nav-overview" class="nav-btn flex flex-col items-center gap-1 text-teal-600">
+                <i class="fa-solid fa-house-chimney text-lg"></i>
+                <span class="text-[10px] font-bold">Properties</span>
+            </button>
+            <button onclick="openProperty(activePropertyId)" id="nav-detail" class="nav-btn flex flex-col items-center gap-1 text-slate-400 hover:text-slate-600">
+                <i class="fa-solid fa-wand-magic-sparkles text-lg"></i>
+                <span class="text-[10px] font-bold">AI Arrival</span>
+            </button>
+            <button onclick="switchTab('schedule')" id="nav-schedule" class="nav-btn flex flex-col items-center gap-1 text-slate-400 hover:text-slate-600">
+                <i class="fa-solid fa-calendar-days text-lg"></i>
+                <span class="text-[10px] font-bold">Schedule</span>
+            </button>
+        </nav>
+
         <!-- Message Guest Modal -->
-        <div id="message-modal" class="absolute inset-0 bg-slate-900/60 z-50 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-200 backdrop-blur-sm rounded-[3rem]">
-            <div class="bg-white w-[90%] rounded-3xl shadow-2xl overflow-hidden transform scale-95 transition-transform duration-300" id="message-modal-content">
+        <div id="message-modal" class="absolute inset-0 bg-slate-900/60 z-50 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-200 backdrop-blur-sm rounded-[2.3rem]">
+            <div class="bg-white w-[90%] rounded-3xl shadow-2xl overflow-hidden transform scale-95 transition-transform duration-200" id="message-modal-content">
                 <div class="px-5 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
-                    <h3 class="font-bold text-slate-800 text-lg">Message Alex</h3>
-                    <button onclick="toggleModal('message-modal')" class="text-slate-400 hover:text-rose-500 p-1 transition-colors">
-                        <i class="fa-solid fa-xmark text-xl"></i>
+                    <h3 id="modal-guest-title" class="font-bold text-slate-800 text-base">Message Alex S.</h3>
+                    <button onclick="closeMessageModal()" class="text-slate-400 hover:text-rose-500 p-1 transition-colors">
+                        <i class="fa-solid fa-xmark text-lg"></i>
                     </button>
                 </div>
                 <div class="p-5">
-                    <div class="bg-blue-50 border border-blue-100 text-blue-800 text-sm p-3 rounded-xl mb-4 flex gap-3 items-start">
-                        <i class="fa-solid fa-robot mt-0.5 text-blue-500 text-lg"></i>
-                        <p class="font-medium">AI suggests sending an updated timeline.</p>
+                    <div class="bg-blue-50 border border-blue-100 text-blue-800 text-xs p-3 rounded-xl mb-3 flex gap-2.5 items-start">
+                        <i class="fa-solid fa-robot mt-0.5 text-blue-500 text-sm"></i>
+                        <p id="modal-ai-hint" class="font-medium leading-snug">AI drafted this message based on the latest live ETA.</p>
                     </div>
-                    <textarea class="w-full border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent resize-none h-28 text-slate-700 bg-slate-50" placeholder="Type your message...">Hi Alex, I see your transport is delayed due to the wind. Don't stress! The smart lockbox is updated to accept your code whenever you arrive. Safe travels!</textarea>
-                    <button onclick="sendMessage()" class="w-full mt-4 bg-blue-600 text-white font-bold py-3 rounded-xl hover:bg-blue-700 transition-colors shadow-md shadow-blue-600/20 btn-press">
-                        Send Message
+                    <textarea id="message-textarea" class="w-full border border-slate-200 rounded-xl p-3 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-teal-500 resize-none h-28 text-slate-700 bg-slate-50"></textarea>
+                    <button onclick="sendMessage()" class="w-full mt-3.5 bg-blue-600 text-white font-bold py-3 rounded-xl hover:bg-blue-700 transition-colors shadow-md text-xs">
+                        <i class="fa-solid fa-paper-plane mr-1.5"></i> Send Message
                     </button>
                 </div>
             </div>
         </div>
 
-        <!-- Onboarding/Welcome Modal for Grader -->
-        <div id="onboarding-modal" class="absolute inset-0 bg-slate-900/70 z-[60] flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300 backdrop-blur-sm rounded-[3rem]">
-            <div class="bg-white w-[85%] rounded-3xl shadow-2xl p-6 transform transition-transform duration-300 text-center relative overflow-hidden">
-                <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-500 to-teal-400"></div>
-                <div class="w-16 h-16 mx-auto bg-teal-100 text-teal-600 rounded-full flex items-center justify-center text-2xl mb-4 shadow-inner">
-                    <i class="fa-solid fa-hand-sparkles"></i>
+        <!-- Reservation Details Modal (Schedule Pre-Arrival View) -->
+        <div id="reservation-modal" class="absolute inset-0 bg-slate-900/60 z-50 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-200 backdrop-blur-sm rounded-[2.3rem]">
+            <div id="reservation-modal-content" class="bg-white w-[90%] rounded-3xl shadow-2xl overflow-hidden transform scale-95 transition-transform duration-200">
+                <div class="px-5 py-4 border-b border-slate-100 flex justify-between items-start bg-slate-50">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span id="res-type-badge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-teal-100 text-teal-700">Arrival</span>
+                            <span id="res-channel-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">Airbnb</span>
+                        </div>
+                        <h3 id="res-guest-name" class="font-extrabold text-slate-900 text-base">Hannah T.</h3>
+                        <p id="res-prop-name" class="text-xs font-semibold text-teal-600">Sunset Property · Suite 1B</p>
+                    </div>
+                    <button onclick="closeReservationModal()" class="text-slate-400 hover:text-rose-500 p-1 transition-colors">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
                 </div>
-                <h3 class="font-bold text-slate-800 text-xl mb-2">Welcome to SyncStay</h3>
-                <p class="text-slate-500 text-sm mb-5 leading-relaxed">
-                    This interactive prototype demonstrates our AI Predictive Engine. <br><br>
-                    Try clicking <b>"Recalculate Prediction"</b> at the bottom to see how the app dynamically adapts property automations based on live transport delays!
+
+                <div class="p-5 space-y-3.5">
+                    <!-- Key Stay Info Grid -->
+                    <div class="grid grid-cols-2 gap-2.5 text-xs">
+                        <div class="bg-slate-50 border border-slate-100 rounded-xl p-2.5">
+                            <div class="text-[10px] font-semibold uppercase text-slate-400">Stay Dates</div>
+                            <div id="res-dates" class="font-bold text-slate-800 mt-0.5">Dec 10 – Dec 11</div>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-100 rounded-xl p-2.5">
+                            <div class="text-[10px] font-semibold uppercase text-slate-400">Scheduled Time</div>
+                            <div id="res-time" class="font-bold text-slate-800 mt-0.5">15:00 · 2 Guests</div>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-100 rounded-xl p-2.5">
+                            <div class="text-[10px] font-semibold uppercase text-slate-400">Transport</div>
+                            <div id="res-transport" class="font-bold text-slate-800 mt-0.5 truncate">Flight LH-128</div>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-100 rounded-xl p-2.5">
+                            <div class="text-[10px] font-semibold uppercase text-slate-400">Smart Lockbox</div>
+                            <div id="res-lockbox" class="font-bold text-teal-700 mt-0.5 truncate">Code Scheduled</div>
+                        </div>
+                    </div>
+
+                    <!-- Prep Status Row -->
+                    <div class="bg-slate-50 border border-slate-100 rounded-xl p-3 space-y-1.5 text-xs">
+                        <div class="flex items-center justify-between">
+                            <span class="text-slate-500 font-medium"><i class="fa-solid fa-broom text-amber-500 mr-1.5"></i>Cleaning</span>
+                            <span id="res-cleaning" class="font-bold text-slate-800">Turnover booked 11:15</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-slate-500 font-medium"><i class="fa-solid fa-key text-teal-500 mr-1.5"></i>Pre-Arrival Info</span>
+                            <span id="res-entry-status" class="font-bold text-emerald-600">Sent</span>
+                        </div>
+                    </div>
+
+                    <!-- Special Requests / Host Notes -->
+                    <div class="bg-blue-50/70 border border-blue-100 rounded-xl p-3 text-xs">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-blue-700 mb-1">
+                            <i class="fa-solid fa-note-sticky mr-1"></i>Guest Notes & Requests
+                        </div>
+                        <p id="res-notes" class="text-slate-700 leading-relaxed">Requested extra pillows and early luggage drop-off.</p>
+                    </div>
+
+                    <!-- Dynamic Action Buttons -->
+                    <div id="res-modal-actions" class="flex gap-2 pt-1">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Property Modal -->
+        <div id="add-property-modal" class="absolute inset-0 bg-slate-900/60 z-50 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-200 backdrop-blur-sm rounded-[2.3rem]">
+            <div id="add-property-modal-content" class="bg-white w-[90%] rounded-3xl shadow-2xl overflow-hidden transform scale-95 transition-transform duration-200">
+                <div class="px-5 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                    <div>
+                        <h3 class="font-extrabold text-slate-900 text-base">Add New Property</h3>
+                        <p class="text-[11px] text-slate-500">Connect a listing & today's arrival</p>
+                    </div>
+                    <button onclick="closeAddPropertyModal()" class="text-slate-400 hover:text-rose-500 p-1 transition-colors">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+                <form onsubmit="submitNewProperty(event)" class="p-5 space-y-3">
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Property Name</label>
+                            <input id="new-prop-name" type="text" required placeholder="e.g. Marina Studio" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Room / Unit</label>
+                            <input id="new-prop-room" type="text" required placeholder="e.g. Unit 4C" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Guest Name</label>
+                            <input id="new-prop-guest" type="text" required placeholder="e.g. Sophia M." class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Guests</label>
+                            <select id="new-prop-guests" class="w-full border border-slate-200 rounded-xl px-2.5 py-2 text-xs text-slate-800 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                <option value="1 Guest">1 Guest</option>
+                                <option value="2 Guests" selected>2 Guests</option>
+                                <option value="3 Guests">3 Guests</option>
+                                <option value="4 Guests">4 Guests</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Check-in ETA</label>
+                            <input id="new-prop-time" type="time" value="15:30" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Transport</label>
+                            <select id="new-prop-transport" class="w-full border border-slate-200 rounded-xl px-2.5 py-2 text-xs text-slate-800 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                <option value="ferry">Ferry</option>
+                                <option value="flight">Flight</option>
+                                <option value="car">Car / Drive</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <label class="flex items-center justify-between bg-slate-50 border border-slate-100 rounded-xl px-3 py-2.5 cursor-pointer">
+                        <span class="text-xs font-semibold text-slate-700"><i class="fa-solid fa-lock text-teal-600 mr-1.5"></i>Auto-Sync Smart Lockbox</span>
+                        <input id="new-prop-lockbox" type="checkbox" checked class="w-4 h-4 accent-teal-600 rounded">
+                    </label>
+
+                    <button type="submit" class="w-full bg-gradient-to-r from-teal-500 to-emerald-500 hover:opacity-95 text-white font-bold py-3 rounded-xl text-xs shadow-md transition">
+                        <i class="fa-solid fa-plus mr-1.5"></i> Add Property to Dashboard
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Welcome / V2 Changelog Modal -->
+        <div id="onboarding-modal" class="absolute inset-0 bg-slate-900/75 z-[60] flex items-center justify-center transition-opacity duration-300 backdrop-blur-sm rounded-[2.3rem]">
+            <div class="bg-white w-[88%] rounded-3xl shadow-2xl p-6 text-center relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-600 to-teal-400"></div>
+                <div class="w-14 h-14 mx-auto bg-teal-100 text-teal-600 rounded-2xl flex items-center justify-center text-2xl mb-3 shadow-inner">
+                    <i class="fa-solid fa-layer-group"></i>
+                </div>
+                <h3 class="font-extrabold text-slate-900 text-lg mb-1">Welcome to SyncStay V2</h3>
+                <p class="text-slate-500 text-xs mb-4 leading-relaxed">
+                    Upgraded directly from peer testing feedback:
                 </p>
-                <button onclick="closeOnboarding()" class="w-full bg-slate-800 text-white font-bold py-3 rounded-xl hover:bg-slate-700 transition-colors shadow-md btn-press">
-                    Got it, let's test!
+                <ul class="text-left text-xs text-slate-600 space-y-2 mb-5 bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
+                    <li class="flex items-start gap-2"><i class="fa-solid fa-check-circle text-teal-500 mt-0.5"></i><span><b>Multi-Property Overview</b> sorted by ETA with live alerts.</span></li>
+                    <li class="flex items-start gap-2"><i class="fa-solid fa-check-circle text-teal-500 mt-0.5"></i><span><b>AI Timeline & Live Map</b> showing how ETA is calculated.</span></li>
+                    <li class="flex items-start gap-2"><i class="fa-solid fa-check-circle text-teal-500 mt-0.5"></i><span><b>Synced Status & Smart Messages</b> when recalculating ETA.</span></li>
+                    <li class="flex items-start gap-2"><i class="fa-solid fa-check-circle text-teal-500 mt-0.5"></i><span><b>Monthly Calendar, Host Profile & Guest View</b>.</span></li>
+                </ul>
+                <button onclick="closeOnboarding()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl hover:bg-slate-800 transition-colors shadow-md text-xs">
+                    Explore SyncStay V2
                 </button>
             </div>
         </div>
@@ -196,79 +763,888 @@
     </div>
 
     <script>
-        let isDelayed = true;
+        // ==================== DATA MODEL ====================
+        const properties = {
+            sunset: {
+                id: 'sunset',
+                name: 'Sunset Property',
+                room: 'Suite 2A',
+                guest: 'Alex S.',
+                guestsCount: '2 Guests',
+                checkout: 'Fri 11:00',
+                originalTime: '15:00',
+                instructionsSent: true,
+                icon: 'fa-ship',
+                isDelayed: true,
+                delayedState: {
+                    eta: '16:45',
+                    etaMinutes: 16 * 60 + 45,
+                    badge: 'Delayed',
+                    transport: 'Ferry delayed ~45 mins due to high winds.',
+                    lockbox: '16:30 - 18:30',
+                    cleaningDesc: 'Alert sent: Extended prep time granted.',
+                    cleaningStatus: 'Unrushed (Until 16:15)',
+                    cleaningReady: false,
+                    distance: '14.2 km away',
+                    legLabel: 'On Ferry · 30m taxi transfer next',
+                    timeline: [
+                        { time: '14:45', label: 'Ferry Departure (+45m wind delay)', done: true },
+                        { time: '16:15', label: 'Port Arrival (Estimated)', done: false },
+                        { time: '16:45', label: 'Property Check-in (~30m taxi)', done: false }
+                    ],
+                    message: "Hi Alex, I see your ferry is delayed due to high winds and your new ETA is 16:45. Don't stress! Your smart lockbox is updated for 16:30–18:30. Safe travels!"
+                },
+                ontimeState: {
+                    eta: '15:15',
+                    etaMinutes: 15 * 60 + 15,
+                    badge: 'On Schedule',
+                    transport: 'Ferry back on schedule. Winds cleared.',
+                    lockbox: '15:00 - 17:00',
+                    cleaningDesc: 'Priority alert sent: Finish before 14:45.',
+                    cleaningStatus: 'Ready (Finished 14:35)',
+                    cleaningReady: true,
+                    distance: '4.8 km away',
+                    legLabel: 'Docked at Port · In taxi to property',
+                    timeline: [
+                        { time: '14:00', label: 'Ferry Departed On Time', done: true },
+                        { time: '14:45', label: 'Arrived at Port', done: true },
+                        { time: '15:15', label: 'Property Check-in (~30m taxi)', done: false }
+                    ],
+                    message: "Hi Alex! Great news—looks like your ferry is back on schedule for a 15:15 arrival. Sunset Property is ready and your smart lockbox is active from 15:00!"
+                }
+            },
+            aegean: {
+                id: 'aegean',
+                name: 'Aegean Loft',
+                room: 'Penthouse B',
+                guest: 'Elena M.',
+                guestsCount: '4 Guests',
+                checkout: 'Sun 11:00',
+                originalTime: '14:30',
+                instructionsSent: true,
+                icon: 'fa-plane-arrival',
+                isDelayed: false,
+                delayedState: {
+                    eta: '15:30',
+                    etaMinutes: 15 * 60 + 30,
+                    badge: 'Delayed',
+                    transport: 'Flight A3-412 delayed ~60 mins at departure.',
+                    lockbox: '15:15 - 17:15',
+                    cleaningDesc: 'Cleaning crew notified of extra hour.',
+                    cleaningStatus: 'Unrushed (Until 15:00)',
+                    cleaningReady: false,
+                    distance: '28.5 km away',
+                    legLabel: 'Flight in air · Airport transfer next',
+                    timeline: [
+                        { time: '14:35', label: 'Flight Landing (+60m delay)', done: false },
+                        { time: '14:55', label: 'Baggage & Airport Exit', done: false },
+                        { time: '15:30', label: 'Property Check-in (~35m drive)', done: false }
+                    ],
+                    message: "Hi Elena, I noticed your flight is delayed and your updated ETA is 15:30. No rush—I've shifted your smart lockbox window to 15:15–17:15!"
+                },
+                ontimeState: {
+                    eta: '14:20',
+                    etaMinutes: 14 * 60 + 20,
+                    badge: 'On Schedule',
+                    transport: 'Flight A3-412 landed early. Light traffic.',
+                    lockbox: '14:00 - 16:00',
+                    cleaningDesc: 'Suite inspected and ready for check-in.',
+                    cleaningStatus: 'Ready (Inspected 13:40)',
+                    cleaningReady: true,
+                    distance: '6.1 km away',
+                    legLabel: 'Left Airport · 15 mins from property',
+                    timeline: [
+                        { time: '13:35', label: 'Flight Landed Early', done: true },
+                        { time: '13:55', label: 'Left Airport via Taxi', done: true },
+                        { time: '14:20', label: 'Property Check-in (On Time)', done: false }
+                    ],
+                    message: "Hi Elena! Welcome—I see your flight landed smoothly and you'll arrive around 14:20. Aegean Loft is spotless and your lockbox code is active from 14:00!"
+                }
+            },
+            olive: {
+                id: 'olive',
+                name: 'Olive Villa',
+                room: 'Garden Unit',
+                guest: 'Marcus K.',
+                guestsCount: '2 Guests',
+                checkout: 'Sat 10:00',
+                originalTime: '14:00',
+                instructionsSent: false,
+                icon: 'fa-car-side',
+                isDelayed: false,
+                delayedState: {
+                    eta: '14:55',
+                    etaMinutes: 14 * 60 + 55,
+                    badge: 'Delayed',
+                    transport: 'Heavy coastal highway traffic (+55m delay).',
+                    lockbox: '14:40 - 16:40',
+                    cleaningDesc: 'Extra prep time granted to staff.',
+                    cleaningStatus: 'Unrushed (Until 14:30)',
+                    cleaningReady: false,
+                    distance: '34.0 km away',
+                    legLabel: 'Highway slowdown · 45 mins away',
+                    timeline: [
+                        { time: '13:15', label: 'Departed City Center', done: true },
+                        { time: '14:15', label: 'Coastal Traffic Delay (+55m)', done: false },
+                        { time: '14:55', label: 'Property Check-in (Estimated)', done: false }
+                    ],
+                    message: "Hi Marcus, looks like coastal traffic pushed your ETA to 14:55. Drive safely! Here are your Olive Villa entry instructions—lockbox is active 14:40–16:40."
+                },
+                ontimeState: {
+                    eta: '13:45',
+                    etaMinutes: 13 * 60 + 45,
+                    badge: 'On Schedule',
+                    transport: 'Smooth drive along coastal road.',
+                    lockbox: '13:30 - 15:30',
+                    cleaningDesc: 'Villa ready and A/C pre-cooled.',
+                    cleaningStatus: 'Ready (Finished 13:10)',
+                    cleaningReady: true,
+                    distance: '9.4 km away',
+                    legLabel: 'Approaching village · 12 mins away',
+                    timeline: [
+                        { time: '12:50', label: 'Departed City Center', done: true },
+                        { time: '13:30', label: 'Entered Coastal Road', done: true },
+                        { time: '13:45', label: 'Property Check-in (Early)', done: false }
+                    ],
+                    message: "Hi Marcus! I see you're making great time and should reach Olive Villa around 13:45. Here are your entry instructions—your lockbox is active from 13:30!"
+                }
+            }
+        };
 
+        const scheduleByDay = {
+            9: [
+                { type: 'Arrival', time: '13:45', guest: 'Marcus K.', prop: 'Olive Villa · Garden Unit', meta: '2 Guests · Driving', propId: 'olive', stayDates: 'Dec 9 – Dec 12 (3n)', guests: '2 Guests', channel: 'Booking.com', transport: 'Rental Car', lockbox: 'Active 13:30–15:30', cleaning: 'Ready (Finished 13:10)', entrySent: false, notes: 'Driving from Athens; requested parking spot near entrance.' },
+                { type: 'Arrival', time: '14:20', guest: 'Elena M.', prop: 'Aegean Loft · Penthouse B', meta: '4 Guests · Flight A3-412', propId: 'aegean', stayDates: 'Dec 9 – Dec 13 (4n)', guests: '4 Guests', channel: 'Airbnb', transport: 'Flight A3-412', lockbox: 'Active 14:00–16:00', cleaning: 'Ready (Inspected 13:40)', entrySent: true, notes: 'Family trip; requested +30m late check-out on Sunday.' },
+                { type: 'Arrival', time: '16:45', guest: 'Alex S.', prop: 'Sunset Property · Suite 2A', meta: '2 Guests · Ferry (Delayed)', propId: 'sunset', stayDates: 'Dec 9 – Dec 11 (2n)', guests: '2 Guests', channel: 'Airbnb', transport: 'Ferry (+45m wind)', lockbox: 'Shifted 16:30–18:30', cleaning: 'Unrushed (Until 16:15)', entrySent: true, notes: 'Arriving by ferry from Piraeus; AI tracking active.' }
+            ],
+            10: [
+                { type: 'Departure', time: '11:00', guest: 'Nikos P.', prop: 'Sunset Property · Suite 1B', meta: 'Cleaning booked 11:15', propId: null, stayDates: 'Dec 7 – Dec 10 (3n)', guests: '2 Guests', channel: 'Direct', transport: 'Taxi to Port', lockbox: 'Expires 11:15', cleaning: 'Crew booked 11:15', entrySent: true, notes: 'Standard check-out; keys go back inside smart lockbox.' },
+                { type: 'Arrival', time: '15:00', guest: 'Hannah T.', prop: 'Sunset Property · Suite 1B', meta: '2 Guests · Flight LH-128', propId: null, stayDates: 'Dec 10 – Dec 11 (1n)', guests: '2 Guests', channel: 'Booking.com', transport: 'Flight LH-128', lockbox: 'Auto-syncs Dec 10', cleaning: 'Turnover 11:15–13:30', entrySent: false, notes: 'Requested extra pillows & quiet room. Send entry guide before arrival.' }
+            ],
+            11: [
+                { type: 'Departure', time: '11:00', guest: 'Alex S.', prop: 'Sunset Property · Suite 2A', meta: 'Standard Check-out', propId: 'sunset', stayDates: 'Dec 9 – Dec 11 (2n)', guests: '2 Guests', channel: 'Airbnb', transport: 'Morning Ferry', lockbox: 'Expires 11:15', cleaning: 'Crew booked 11:30', entrySent: true, notes: 'Early ferry departure; check-out reminder scheduled for Dec 10 evening.' },
+                { type: 'Departure', time: '11:00', guest: 'Hannah T.', prop: 'Sunset Property · Suite 1B', meta: 'Standard Check-out', propId: null, stayDates: 'Dec 10 – Dec 11 (1n)', guests: '2 Guests', channel: 'Booking.com', transport: 'Airport Shuttle', lockbox: 'Expires 11:15', cleaning: 'Crew booked 11:30', entrySent: true, notes: 'No special check-out requests.' }
+            ],
+            12: [
+                { type: 'Departure', time: '10:00', guest: 'Marcus K.', prop: 'Olive Villa · Garden Unit', meta: 'Standard Check-out', propId: 'olive', stayDates: 'Dec 9 – Dec 12 (3n)', guests: '2 Guests', channel: 'Booking.com', transport: 'Rental Car', lockbox: 'Expires 10:15', cleaning: 'Crew booked 10:30', entrySent: true, notes: 'Early 10:00 check-out confirmed.' },
+                { type: 'Arrival', time: '14:00', guest: 'Liam O.', prop: 'Sunset Property · Suite 2A', meta: '3 Guests · Ferry', propId: null, stayDates: 'Dec 12 – Dec 15 (3n)', guests: '3 Guests', channel: 'Airbnb', transport: 'Highspeed Ferry', lockbox: 'Code 7341# queued', cleaning: 'Ready from Dec 11', entrySent: false, notes: 'Needs sofa bed prepared for 3rd guest.' },
+                { type: 'Arrival', time: '16:00', guest: 'Mia C.', prop: 'Olive Villa · Garden Unit', meta: '2 Guests · Driving', propId: null, stayDates: 'Dec 12 – Dec 16 (4n)', guests: '2 Guests', channel: 'Direct', transport: 'Personal Car', lockbox: 'Code 5510# queued', cleaning: 'Turnover 10:30–13:00', entrySent: true, notes: 'Repeat guest! Leave welcome wine bottle.' }
+            ],
+            13: [
+                { type: 'Departure', time: '11:00', guest: 'Elena M.', prop: 'Aegean Loft · Penthouse B', meta: 'Late check-out (+30m) pending', propId: 'aegean', stayDates: 'Dec 9 – Dec 13 (4n)', guests: '4 Guests', channel: 'Airbnb', transport: 'Flight A3-419', lockbox: 'Expires 11:15', cleaning: 'Crew booked 11:30', entrySent: true, notes: 'Requested +30 min extension until 11:30.' }
+            ],
+            15: [
+                { type: 'Arrival', time: '13:30', guest: 'Lucas B.', prop: 'Aegean Loft · Penthouse B', meta: '2 Guests · Flight AF-1532', propId: null, stayDates: 'Dec 15 – Dec 18 (3n)', guests: '2 Guests', channel: 'Airbnb', transport: 'Flight AF-1532', lockbox: 'Code 9104# queued', cleaning: 'Ready from Dec 13', entrySent: false, notes: 'Working remotely—asked to verify high-speed Wi-Fi password in guide.' }
+            ],
+            18: [
+                { type: 'Departure', time: '11:00', guest: 'Lucas B.', prop: 'Aegean Loft · Penthouse B', meta: 'Standard Check-out', propId: null, stayDates: 'Dec 15 – Dec 18 (3n)', guests: '2 Guests', channel: 'Airbnb', transport: 'Airport Taxi', lockbox: 'Expires 11:15', cleaning: 'Crew booked 11:30', entrySent: true, notes: 'Standard check-out.' },
+                { type: 'Arrival', time: '15:45', guest: 'Sofia G.', prop: 'Sunset Property · Suite 2A', meta: '2 Guests · Ferry', propId: null, stayDates: 'Dec 18 – Dec 21 (3n)', guests: '2 Guests', channel: 'Booking.com', transport: 'Ferry Blue Star', lockbox: 'Code 2088# queued', cleaning: 'Ready from Dec 15', entrySent: false, notes: 'Anniversary trip—requested local restaurant tips.' }
+            ],
+            22: [
+                { type: 'Arrival', time: '14:00', guest: 'David W.', prop: 'Olive Villa · Garden Unit', meta: '4 Guests · Holiday Stay', propId: null, stayDates: 'Dec 22 – Dec 27 (5n)', guests: '4 Guests', channel: 'Airbnb', transport: 'Flight BA-632', lockbox: 'Code 6420# queued', cleaning: 'Deep clean Dec 21', entrySent: false, notes: 'Christmas holiday booking; requested baby crib & high chair.' }
+            ]
+        };
+
+        let activePropertyId = 'sunset';
+        let currentFilter = 'all';
+        let currentPropertyFilter = 'all';
+        let currentAiSubtab = 'timeline';
+        let selectedCalendarDay = 9;
+        let activeReservationRef = null;
+        let toastTimeout = null;
+
+        // ==================== INIT ====================
         window.onload = () => {
-            setTimeout(() => {
-                document.getElementById('onboarding-modal').classList.remove('opacity-0', 'pointer-events-none');
-            }, 300);
+            renderOverview();
+            renderCalendar();
+            selectDay(9);
         };
 
         function closeOnboarding() {
             const modal = document.getElementById('onboarding-modal');
             modal.classList.add('opacity-0', 'pointer-events-none');
-            setTimeout(() => modal.style.display = 'none', 300);
+            setTimeout(() => modal.remove(), 300);
         }
 
+        // ==================== NAVIGATION ====================
+        function switchTab(tab) {
+            document.getElementById('view-overview').classList.add('hidden');
+            document.getElementById('view-detail').classList.add('hidden');
+            document.getElementById('view-schedule').classList.add('hidden');
+            document.getElementById('view-profile').classList.add('hidden');
+            document.getElementById('view-guest').classList.add('hidden');
+            document.getElementById('detail-actions').classList.add('hidden');
+            document.getElementById('back-btn').classList.add('hidden');
+
+            const profileBtn = document.getElementById('profile-header-btn');
+            profileBtn.classList.remove('bg-white', 'text-blue-700');
+            profileBtn.classList.add('bg-white/20', 'text-white');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-teal-600');
+                btn.classList.add('text-slate-400');
+            });
+
+            if (tab === 'overview') {
+                document.getElementById('view-overview').classList.remove('hidden');
+                document.getElementById('nav-overview').classList.add('text-teal-600');
+                document.getElementById('nav-overview').classList.remove('text-slate-400');
+                document.getElementById('header-subtitle').innerText = `My Properties · ${Object.keys(properties).length} Active`;
+                renderOverview();
+            } else if (tab === 'detail') {
+                document.getElementById('view-detail').classList.remove('hidden');
+                document.getElementById('detail-actions').classList.remove('hidden');
+                document.getElementById('back-btn').classList.remove('hidden');
+                document.getElementById('nav-detail').classList.add('text-teal-600');
+                document.getElementById('nav-detail').classList.remove('text-slate-400');
+                const prop = properties[activePropertyId];
+                document.getElementById('header-subtitle').innerText = `${prop.name} · Live AI View`;
+            } else if (tab === 'schedule') {
+                document.getElementById('view-schedule').classList.remove('hidden');
+                document.getElementById('nav-schedule').classList.add('text-teal-600');
+                document.getElementById('nav-schedule').classList.remove('text-slate-400');
+                document.getElementById('header-subtitle').innerText = 'Schedule & Arrival History';
+            } else if (tab === 'profile') {
+                document.getElementById('view-profile').classList.remove('hidden');
+                document.getElementById('back-btn').classList.remove('hidden');
+                profileBtn.classList.remove('bg-white/20', 'text-white');
+                profileBtn.classList.add('bg-white', 'text-blue-700');
+                document.getElementById('header-subtitle').innerText = 'Host Profile & Settings';
+            } else if (tab === 'guest') {
+                document.getElementById('view-guest').classList.remove('hidden');
+                document.getElementById('back-btn').classList.remove('hidden');
+                document.getElementById('header-subtitle').innerText = 'Guest Portal Preview';
+            }
+        }
+
+        function openProperty(propId) {
+            activePropertyId = propId;
+            renderDetail();
+            switchTab('detail');
+        }
+
+        // ==================== OVERVIEW RENDERING ====================
+        function setFilter(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-pill').forEach(p => {
+                p.className = 'filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 whitespace-nowrap transition';
+            });
+            const activePill = document.getElementById(`filter-${filter}`);
+            activePill.className = 'filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white shadow-sm whitespace-nowrap transition';
+            renderOverview();
+        }
+
+        function setPropertyFilter(propId) {
+            currentPropertyFilter = propId;
+            renderOverview();
+        }
+
+        function renderOverview() {
+            const listEl = document.getElementById('properties-list');
+            const allProps = Object.values(properties);
+
+            // Count total, delayed & ready
+            const delayedList = allProps.filter(p => p.isDelayed);
+            const readyCount = allProps.filter(p => (p.isDelayed ? p.delayedState : p.ontimeState).cleaningReady).length;
+            document.getElementById('stat-total').innerText = allProps.length;
+            document.getElementById('stat-delayed').innerText = delayedList.length;
+            document.getElementById('stat-ready').innerText = readyCount;
+            document.getElementById('filter-all').innerText = `All (${allProps.length})`;
+            document.getElementById('profile-prop-count').innerText = allProps.length;
+
+            // Update Top Live Alert Banner
+            const alertBox = document.getElementById('overview-alert');
+            const alertText = document.getElementById('overview-alert-text');
+            if (delayedList.length > 0) {
+                const firstDelayed = delayedList[0];
+                const st = firstDelayed.delayedState;
+                alertBox.className = 'cursor-pointer bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex items-start gap-3 shadow-sm hover:shadow transition';
+                alertBox.onclick = () => openProperty(firstDelayed.id);
+                alertText.innerHTML = `<b>${firstDelayed.guest}</b> is delayed at <b>${firstDelayed.name}</b> (New ETA: <b>${st.eta}</b>).`;
+            } else {
+                alertBox.className = 'cursor-pointer bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 flex items-start gap-3 shadow-sm hover:shadow transition';
+                alertBox.onclick = () => openProperty('sunset');
+                alertText.innerHTML = `All ${allProps.length} arrivals are currently <b>on schedule</b>. Automations synced!`;
+            }
+
+            // Filter & Sort by ETA
+            const filtered = allProps
+                .filter(p => {
+                    if (currentPropertyFilter !== 'all' && p.id !== currentPropertyFilter) return false;
+                    if (currentFilter === 'delayed') return p.isDelayed;
+                    if (currentFilter === 'ontime') return !p.isDelayed;
+                    return true;
+                })
+                .sort((a, b) => {
+                    const aMin = (a.isDelayed ? a.delayedState : a.ontimeState).etaMinutes;
+                    const bMin = (b.isDelayed ? b.delayedState : b.ontimeState).etaMinutes;
+                    return aMin - bMin;
+                });
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-400 border border-slate-100">No properties match this filter.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(p => {
+                const st = p.isDelayed ? p.delayedState : p.ontimeState;
+                const badgeClass = p.isDelayed
+                    ? 'bg-amber-100 text-amber-700 border-amber-200'
+                    : 'bg-emerald-100 text-emerald-700 border-emerald-200';
+                const badgeIcon = p.isDelayed ? 'fa-triangle-exclamation' : 'fa-circle-check';
+                const instrClass = p.instructionsSent ? 'text-emerald-600' : 'text-rose-500 font-semibold';
+                const instrText = p.instructionsSent ? 'Entry Info Sent' : 'Entry Info Pending';
+
+                return `
+                <div onclick="openProperty('${p.id}')" class="cursor-pointer bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100 hover:border-teal-300 hover:shadow-md transition-all">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl ${p.isDelayed ? 'bg-amber-50 text-amber-600' : 'bg-blue-50 text-blue-600'} flex items-center justify-center flex-shrink-0">
+                                <i class="fa-solid ${p.icon} text-sm"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-slate-900 text-sm">${p.name} <span class="text-[11px] font-semibold text-teal-600">· ${p.room}</span></div>
+                                <div class="text-xs text-slate-500">${p.guest} · ${p.guestsCount}</div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-base font-extrabold text-slate-900">${st.eta}</div>
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeClass}">
+                                <i class="fa-solid ${badgeIcon} mr-1 text-[9px]"></i>${st.badge}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+                        <span><i class="fa-solid fa-broom mr-1 ${st.cleaningReady ? 'text-emerald-500' : 'text-amber-500'}"></i>${st.cleaningReady ? 'Room Ready' : 'Cleaning'}</span>
+                        <span class="${instrClass}"><i class="fa-solid fa-key mr-1"></i>${instrText}</span>
+                        <span class="text-teal-600 font-bold">Open →</span>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function handleGuestRequest(approved) {
+            const actionsEl = document.getElementById('guest-request-actions');
+            const textEl = document.getElementById('guest-request-text');
+            if (approved) {
+                properties.aegean.checkout = 'Sun 11:30';
+                if (scheduleByDay[13] && scheduleByDay[13][0]) {
+                    scheduleByDay[13][0].time = '11:30';
+                    scheduleByDay[13][0].meta = 'Late check-out (+30m) approved';
+                }
+                textEl.innerHTML = `<b>Approved:</b> Elena M.'s check-out at <b>Aegean Loft</b> shifted to <b>Sun 11:30</b>. Cleaning crew notified.`;
+                actionsEl.innerHTML = `<div class="w-full text-center text-xs font-bold text-emerald-700 bg-emerald-100/80 border border-emerald-200 py-2 rounded-xl"><i class="fa-solid fa-circle-check mr-1"></i> Approved & Synced</div>`;
+                showToast('Late Check-out Approved', 'Elena M. & cleaning crew updated to Sun 11:30.', 'emerald');
+            } else {
+                textEl.innerHTML = `<b>Declined:</b> Elena M.'s check-out at <b>Aegean Loft</b> remains <b>Sun 11:00</b>.`;
+                actionsEl.innerHTML = `<div class="w-full text-center text-xs font-bold text-slate-600 bg-white border border-slate-200 py-2 rounded-xl">Declined · Standard 11:00 Kept</div>`;
+                showToast('Request Declined', 'Elena M. was notified that check-out remains 11:00.', 'blue');
+            }
+        }
+
+        function submitGuestLateCheckout() {
+            const btn = document.getElementById('guest-checkout-btn');
+            btn.disabled = true;
+            btn.className = 'w-full bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-xs shadow-sm cursor-default';
+            btn.innerHTML = '<i class="fa-solid fa-check mr-1.5"></i> Request Sent to Host (Pending Approval)';
+            showToast('Request Sent!', 'Your +30 min late check-out request was sent to Konstantinos K.', 'blue');
+        }
+
+        // ==================== DETAIL RENDERING ====================
+        function setAiSubtab(subtab) {
+            currentAiSubtab = subtab;
+            const tlBtn = document.getElementById('subtab-timeline');
+            const mapBtn = document.getElementById('subtab-map');
+            const tlPanel = document.getElementById('ai-panel-timeline');
+            const mapPanel = document.getElementById('ai-panel-map');
+
+            if (subtab === 'timeline') {
+                tlBtn.className = 'px-2.5 py-1 rounded-md bg-teal-500 text-white transition';
+                mapBtn.className = 'px-2.5 py-1 rounded-md text-slate-300 hover:text-white transition';
+                tlPanel.classList.remove('hidden');
+                mapPanel.classList.add('hidden');
+            } else {
+                mapBtn.className = 'px-2.5 py-1 rounded-md bg-teal-500 text-white transition';
+                tlBtn.className = 'px-2.5 py-1 rounded-md text-slate-300 hover:text-white transition';
+                mapPanel.classList.remove('hidden');
+                tlPanel.classList.add('hidden');
+            }
+        }
+
+        function renderDetail() {
+            const p = properties[activePropertyId];
+            const st = p.isDelayed ? p.delayedState : p.ontimeState;
+
+            // Header / Guest Card
+            document.getElementById('detail-avatar').innerHTML = `<i class="fa-solid ${p.icon} text-lg"></i>`;
+            document.getElementById('detail-guest').innerText = p.guest;
+            document.getElementById('detail-property').innerText = p.name;
+            document.getElementById('detail-room').innerText = p.room;
+            document.getElementById('detail-guests-count').innerText = p.guestsCount;
+            document.getElementById('detail-checkout').innerText = p.checkout;
+
+            // Dynamic Status Badge (Fixes Team 4 Bug)
+            const badge = document.getElementById('detail-status-badge');
+            if (p.isDelayed) {
+                badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700 border border-amber-200';
+                badge.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1 text-[10px]"></i> Delayed`;
+            } else {
+                badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200';
+                badge.innerHTML = `<i class="fa-solid fa-circle-check mr-1 text-[10px]"></i> On Schedule`;
+            }
+
+            // Entry Instructions Badge
+            const instrBadge = document.getElementById('detail-instructions-badge');
+            if (p.instructionsSent) {
+                instrBadge.className = 'bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-md font-semibold';
+                instrBadge.innerHTML = `<i class="fa-solid fa-key mr-1"></i>Entry Info Sent`;
+            } else {
+                instrBadge.className = 'bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-md font-semibold';
+                instrBadge.innerHTML = `<i class="fa-solid fa-circle-exclamation mr-1"></i>Entry Info Pending`;
+            }
+
+            // AI Prediction Card
+            document.getElementById('predicted-time').innerText = st.eta;
+            document.getElementById('original-time').innerText = p.originalTime;
+            document.getElementById('transport-icon').className = `fa-solid ${p.icon} mt-0.5 text-teal-400`;
+            document.getElementById('transport-status').innerText = st.transport;
+            document.getElementById('trend-icon').className = p.isDelayed
+                ? 'fa-solid fa-arrow-trend-down text-base text-rose-400'
+                : 'fa-solid fa-arrow-trend-up text-base text-emerald-400';
+
+            // Timeline Steps
+            document.getElementById('timeline-steps').innerHTML = st.timeline.map((step, idx) => `
+                <div class="flex items-center gap-2.5">
+                    <div class="w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0 ${step.done ? 'bg-teal-400 text-slate-900' : 'border border-teal-400/60 text-teal-300'} text-[9px] font-bold">
+                        ${step.done ? '<i class="fa-solid fa-check"></i>' : (idx + 1)}
+                    </div>
+                    <span class="font-bold text-teal-200 w-10 flex-shrink-0">${step.time}</span>
+                    <span class="text-slate-200 truncate">${step.label}</span>
+                </div>
+            `).join('');
+
+            // Map Details
+            document.getElementById('map-distance').innerText = st.distance;
+            document.getElementById('map-leg-label').innerText = st.legLabel;
+            const pin = document.getElementById('map-guest-pin');
+            const progressPath = document.getElementById('map-progress-path');
+            if (p.isDelayed) {
+                pin.setAttribute('transform', 'translate(135, 36)');
+                progressPath.setAttribute('d', 'M36 68 Q 85 32, 135 36');
+            } else {
+                pin.setAttribute('transform', 'translate(225, 48)');
+                progressPath.setAttribute('d', 'M36 68 Q 115 18, 175 50 T 225 48');
+            }
+
+            // Automations
+            document.getElementById('lockbox-window').innerText = st.lockbox;
+            document.getElementById('cleaning-desc').innerText = st.cleaningDesc;
+            const cleaningBadge = document.getElementById('cleaning-badge');
+            const cleaningIconBox = document.getElementById('cleaning-icon-box');
+            const cleaningDot = document.getElementById('cleaning-dot');
+
+            if (st.cleaningReady) {
+                cleaningIconBox.className = 'w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center flex-shrink-0';
+                cleaningDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                cleaningBadge.className = 'text-[11px] font-semibold text-emerald-800 bg-emerald-100 border border-emerald-200 inline-block px-2.5 py-0.5 rounded-md';
+            } else {
+                cleaningIconBox.className = 'w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center flex-shrink-0';
+                cleaningDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+                cleaningBadge.className = 'text-[11px] font-semibold text-amber-800 bg-amber-100 border border-amber-200 inline-block px-2.5 py-0.5 rounded-md';
+            }
+            cleaningBadge.innerText = `Status: ${st.cleaningStatus}`;
+        }
+
+        function sendDirectionsToast() {
+            const p = properties[activePropertyId];
+            showToast('Directions Sent', `Turn-by-turn map pin & walking guide sent to ${p.guest}.`, 'blue');
+        }
+
+        // ==================== INTERACTIVE ACTIONS ====================
         function recalculatePrediction() {
             const btn = document.getElementById('recalculate-btn');
             const icon = document.getElementById('recalc-icon');
             const text = document.getElementById('recalc-text');
-            
+            const p = properties[activePropertyId];
+            const oldEta = (p.isDelayed ? p.delayedState : p.ontimeState).eta;
+
             btn.disabled = true;
             btn.classList.add('opacity-80', 'cursor-not-allowed');
             icon.className = 'spinner';
-            text.innerText = 'Analyzing Data...';
+            text.innerText = 'Analyzing Live Data...';
 
             setTimeout(() => {
-                isDelayed = !isDelayed;
-                
-                if (isDelayed) {
-                    document.getElementById('transport-status').innerText = 'Ferry delayed ~45 mins due to high winds.';
-                    document.getElementById('predicted-time').innerText = '16:45';
-                    document.getElementById('trend-icon').className = 'fa-solid fa-arrow-trend-down text-xl text-rose-400';
-                    document.getElementById('lockbox-window').innerText = '16:30 - 18:30';
-                } else {
-                    document.getElementById('transport-status').innerText = 'Transport on schedule. Weather cleared.';
-                    document.getElementById('predicted-time').innerText = '15:15';
-                    document.getElementById('trend-icon').className = 'fa-solid fa-arrow-trend-up text-xl text-emerald-400';
-                    document.getElementById('lockbox-window').innerText = '15:00 - 17:00';
-                }
+                p.isDelayed = !p.isDelayed;
+                const newEta = (p.isDelayed ? p.delayedState : p.ontimeState).eta;
+                renderDetail();
 
                 btn.disabled = false;
                 btn.classList.remove('opacity-80', 'cursor-not-allowed');
                 icon.className = 'fa-solid fa-rotate-right';
-                text.innerText = 'Recalculate Prediction';
+                text.innerText = 'Recalculate ETA';
 
-            }, 1500);
+                showToast(
+                    'ETA Updated & Automations Synced',
+                    `${p.guest}'s arrival changed from ${oldEta} → ${newEta}. Lockbox & Cleaning updated.`,
+                    p.isDelayed ? 'amber' : 'emerald'
+                );
+            }, 1100);
         }
 
-        function toggleModal(modalId) {
-            const modal = document.getElementById(modalId);
-            const content = document.getElementById(modalId + '-content');
-            
-            if (modal.classList.contains('opacity-0')) {
-                modal.classList.remove('opacity-0', 'pointer-events-none');
-                content.classList.remove('scale-95');
-                content.classList.add('scale-100');
-            } else {
-                modal.classList.add('opacity-0', 'pointer-events-none');
-                content.classList.remove('scale-100');
-                content.classList.add('scale-95');
-            }
+        function openMessageModal() {
+            const p = properties[activePropertyId];
+            const st = p.isDelayed ? p.delayedState : p.ontimeState;
+            document.getElementById('modal-guest-title').innerText = `Message ${p.guest}`;
+            document.getElementById('modal-ai-hint').innerText = p.isDelayed
+                ? `AI drafted a delay reassurance message for ${st.eta}.`
+                : `AI drafted an on-schedule welcome message for ${st.eta}.`;
+            document.getElementById('message-textarea').value = st.message;
+
+            const modal = document.getElementById('message-modal');
+            const content = document.getElementById('message-modal-content');
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            content.classList.remove('scale-95');
+            content.classList.add('scale-100');
+        }
+
+        function closeMessageModal() {
+            const modal = document.getElementById('message-modal');
+            const content = document.getElementById('message-modal-content');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            content.classList.remove('scale-100');
+            content.classList.add('scale-95');
         }
 
         function sendMessage() {
-            toggleModal('message-modal');
-            
+            const p = properties[activePropertyId];
+            p.instructionsSent = true;
+            closeMessageModal();
+            renderDetail();
+            showToast('Message Sent!', `Updated arrival info & entry instructions sent to ${p.guest}.`, 'emerald');
+        }
+
+        // ==================== SCHEDULE & MONTHLY CALENDAR ====================
+        function renderCalendar() {
+            const grid = document.getElementById('calendar-grid');
+            // Dec 1, 2026 is Tuesday -> 1 blank cell before day 1 (Monday column)
+            let html = `<div></div>`;
+
+            for (let d = 1; d <= 31; d++) {
+                const events = scheduleByDay[d] || [];
+                const hasArrival = events.some(e => e.type === 'Arrival');
+                const hasDeparture = events.some(e => e.type === 'Departure');
+                const isSelected = d === selectedCalendarDay;
+                const isToday = d === 9;
+
+                let btnClass = 'relative h-9 rounded-xl flex flex-col items-center justify-center text-xs font-semibold transition ';
+                if (isSelected) {
+                    btnClass += 'bg-slate-900 text-white shadow-sm';
+                } else if (isToday) {
+                    btnClass += 'bg-teal-50 text-teal-700 border border-teal-300 hover:bg-teal-100';
+                } else if (events.length > 0) {
+                    btnClass += 'bg-slate-50 text-slate-800 hover:bg-slate-100';
+                } else {
+                    btnClass += 'text-slate-400 hover:bg-slate-50';
+                }
+
+                const dots = (hasArrival || hasDeparture) ? `
+                    <div class="flex items-center gap-0.5 mt-0.5">
+                        ${hasArrival ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-teal-400' : 'bg-teal-500'}"></span>` : ''}
+                        ${hasDeparture ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-indigo-300' : 'bg-indigo-500'}"></span>` : ''}
+                    </div>` : `<div class="h-1.5 mt-0.5"></div>`;
+
+                html += `
+                    <button onclick="selectDay(${d})" class="${btnClass}">
+                        <span class="leading-none">${d}</span>
+                        ${dots}
+                    </button>`;
+            }
+            grid.innerHTML = html;
+        }
+
+        function selectDay(dayNum) {
+            selectedCalendarDay = dayNum;
+            renderCalendar();
+
+            const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+            const weekday = weekdays[dayNum % 7];
+            const events = scheduleByDay[dayNum] || [];
+
+            document.getElementById('selected-date-label').innerText = `${weekday}, Dec ${dayNum}${dayNum === 9 ? ' · Today' : ''}`;
+            document.getElementById('selected-date-count').innerText = `${events.length} ${events.length === 1 ? 'reservation' : 'reservations'}`;
+
+            const container = document.getElementById('schedule-events');
+            if (events.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl p-5 border border-slate-100 text-center text-xs text-slate-400">
+                        <i class="fa-regular fa-calendar-check text-lg text-slate-300 mb-1.5 block"></i>
+                        No arrivals or departures scheduled for Dec ${dayNum}.
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = events.map((ev, idx) => {
+                const isArrival = ev.type === 'Arrival';
+                return `
+                <div onclick="openReservationModal(${dayNum}, ${idx})" class="cursor-pointer bg-white rounded-2xl p-3.5 border border-slate-100 hover:border-teal-300 hover:shadow-md shadow-sm flex items-center gap-3 transition-all">
+                    <div class="w-10 h-10 rounded-xl ${isArrival ? 'bg-teal-50 text-teal-600' : 'bg-indigo-50 text-indigo-600'} flex items-center justify-center flex-shrink-0">
+                        <i class="fa-solid ${isArrival ? 'fa-right-to-bracket' : 'fa-right-from-bracket'} text-sm"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-slate-800 text-xs truncate">${ev.guest} · ${ev.prop}</span>
+                            <span class="text-xs font-extrabold text-slate-900 flex-shrink-0">${ev.time}</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 mt-0.5">
+                            <span class="text-[11px] text-slate-500 truncate">${ev.type} · ${ev.meta}</span>
+                            <span class="text-[10px] font-bold text-teal-600 flex-shrink-0">Details →</span>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function openReservationModal(dayNum, idx) {
+            const ev = (scheduleByDay[dayNum] || [])[idx];
+            if (!ev) return;
+            activeReservationRef = { dayNum, idx };
+
+            const isArrival = ev.type === 'Arrival';
+            const typeBadge = document.getElementById('res-type-badge');
+            typeBadge.innerText = ev.type;
+            typeBadge.className = isArrival
+                ? 'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-teal-100 text-teal-700'
+                : 'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700';
+
+            document.getElementById('res-channel-badge').innerText = ev.channel;
+            document.getElementById('res-guest-name').innerText = ev.guest;
+            document.getElementById('res-prop-name').innerText = ev.prop;
+            document.getElementById('res-dates').innerText = ev.stayDates;
+            document.getElementById('res-time').innerText = `${ev.time} · ${ev.guests}`;
+            document.getElementById('res-transport').innerText = ev.transport;
+            document.getElementById('res-lockbox').innerText = ev.lockbox;
+            document.getElementById('res-cleaning').innerText = ev.cleaning;
+            document.getElementById('res-notes').innerText = ev.notes;
+
+            const entryEl = document.getElementById('res-entry-status');
+            if (ev.entrySent) {
+                entryEl.innerText = 'Sent';
+                entryEl.className = 'font-bold text-emerald-600';
+            } else {
+                entryEl.innerText = 'Not Sent Yet';
+                entryEl.className = 'font-bold text-rose-500';
+            }
+
+            // Build contextual action buttons
+            const actionsEl = document.getElementById('res-modal-actions');
+            let buttonsHtml = '';
+            if (isArrival && !ev.entrySent) {
+                buttonsHtml += `
+                    <button onclick="sendPreArrivalGuide()" class="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-bold py-2.5 rounded-xl text-xs shadow-sm transition">
+                        <i class="fa-solid fa-paper-plane mr-1"></i> Send Guide
+                    </button>`;
+            }
+            if (ev.propId && dayNum === 9) {
+                buttonsHtml += `
+                    <button onclick="closeReservationModal(); openProperty('${ev.propId}');" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl text-xs shadow-sm transition">
+                        <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Live AI View
+                    </button>`;
+            }
+            if (!buttonsHtml) {
+                buttonsHtml = `
+                    <button onclick="closeReservationModal()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl text-xs shadow-sm transition">
+                        Done
+                    </button>`;
+            }
+            actionsEl.innerHTML = buttonsHtml;
+
+            const modal = document.getElementById('reservation-modal');
+            const content = document.getElementById('reservation-modal-content');
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            content.classList.remove('scale-95');
+            content.classList.add('scale-100');
+        }
+
+        function closeReservationModal() {
+            const modal = document.getElementById('reservation-modal');
+            const content = document.getElementById('reservation-modal-content');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            content.classList.remove('scale-100');
+            content.classList.add('scale-95');
+        }
+
+        function sendPreArrivalGuide() {
+            if (!activeReservationRef) return;
+            const { dayNum, idx } = activeReservationRef;
+            const ev = scheduleByDay[dayNum][idx];
+            ev.entrySent = true;
+            if (ev.propId && properties[ev.propId]) {
+                properties[ev.propId].instructionsSent = true;
+            }
+            openReservationModal(dayNum, idx);
+            showToast('Pre-Arrival Guide Sent', `Entry instructions & lockbox info sent to ${ev.guest}.`, 'emerald');
+        }
+
+        // ==================== ADD PROPERTY ====================
+        function openAddPropertyModal() {
+            const modal = document.getElementById('add-property-modal');
+            const content = document.getElementById('add-property-modal-content');
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            content.classList.remove('scale-95');
+            content.classList.add('scale-100');
+        }
+
+        function closeAddPropertyModal() {
+            const modal = document.getElementById('add-property-modal');
+            const content = document.getElementById('add-property-modal-content');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            content.classList.remove('scale-100');
+            content.classList.add('scale-95');
+        }
+
+        function formatMinutes(totalMin) {
+            const clamped = ((totalMin % 1440) + 1440) % 1440;
+            const hh = String(Math.floor(clamped / 60)).padStart(2, '0');
+            const mm = String(clamped % 60).padStart(2, '0');
+            return `${hh}:${mm}`;
+        }
+
+        function submitNewProperty(e) {
+            e.preventDefault();
+            const name = document.getElementById('new-prop-name').value.trim();
+            const room = document.getElementById('new-prop-room').value.trim();
+            const guest = document.getElementById('new-prop-guest').value.trim();
+            const guestsCount = document.getElementById('new-prop-guests').value;
+            const timeVal = document.getElementById('new-prop-time').value || '15:30';
+            const transportType = document.getElementById('new-prop-transport').value;
+
+            const [h, m] = timeVal.split(':').map(Number);
+            const baseMin = h * 60 + m;
+            const delayedMin = baseMin + 45;
+
+            const iconMap = { ferry: 'fa-ship', flight: 'fa-plane-arrival', car: 'fa-car-side' };
+            const labelMap = { ferry: 'Ferry', flight: 'Flight', car: 'Car' };
+            const id = 'prop_' + Date.now();
+
+            properties[id] = {
+                id,
+                name,
+                room,
+                guest,
+                guestsCount,
+                checkout: 'Sat 11:00',
+                originalTime: timeVal,
+                instructionsSent: false,
+                icon: iconMap[transportType],
+                isDelayed: false,
+                delayedState: {
+                    eta: formatMinutes(delayedMin),
+                    etaMinutes: delayedMin,
+                    badge: 'Delayed',
+                    transport: `${labelMap[transportType]} delayed ~45 mins due to local traffic/conditions.`,
+                    lockbox: `${formatMinutes(delayedMin - 15)} - ${formatMinutes(delayedMin + 105)}`,
+                    cleaningDesc: 'Alert sent: Extended prep time granted.',
+                    cleaningStatus: `Unrushed (Until ${formatMinutes(delayedMin - 30)})`,
+                    cleaningReady: false,
+                    distance: '18.5 km away',
+                    legLabel: `${labelMap[transportType]} delayed · Transfer next`,
+                    timeline: [
+                        { time: formatMinutes(delayedMin - 90), label: `${labelMap[transportType]} Departed (+45m delay)`, done: true },
+                        { time: formatMinutes(delayedMin - 30), label: 'Hub Arrival (Estimated)', done: false },
+                        { time: formatMinutes(delayedMin), label: 'Property Check-in (~30m transfer)', done: false }
+                    ],
+                    message: `Hi ${guest}, I see your ${labelMap[transportType].toLowerCase()} is delayed and your new ETA is ${formatMinutes(delayedMin)}. No worries—your smart lockbox at ${name} is updated for ${formatMinutes(delayedMin - 15)}–${formatMinutes(delayedMin + 105)}!`
+                },
+                ontimeState: {
+                    eta: timeVal,
+                    etaMinutes: baseMin,
+                    badge: 'On Schedule',
+                    transport: `${labelMap[transportType]} running smoothly and on schedule.`,
+                    lockbox: `${formatMinutes(baseMin - 15)} - ${formatMinutes(baseMin + 105)}`,
+                    cleaningDesc: 'Unit inspected and ready for check-in.',
+                    cleaningStatus: `Ready (Inspected ${formatMinutes(baseMin - 45)})`,
+                    cleaningReady: true,
+                    distance: '5.2 km away',
+                    legLabel: `On schedule · En route to ${name}`,
+                    timeline: [
+                        { time: formatMinutes(baseMin - 75), label: `${labelMap[transportType]} Departed On Time`, done: true },
+                        { time: formatMinutes(baseMin - 25), label: 'Final Approach', done: true },
+                        { time: timeVal, label: 'Property Check-in (On Time)', done: false }
+                    ],
+                    message: `Hi ${guest}! Welcome—your ${labelMap[transportType].toLowerCase()} is right on schedule for ${timeVal}. ${name} (${room}) is ready and your lockbox is active from ${formatMinutes(baseMin - 15)}!`
+                }
+            };
+
+            // Add to Property Filter dropdown
+            const selectEl = document.getElementById('property-filter');
+            const opt = document.createElement('option');
+            opt.value = id;
+            opt.textContent = name;
+            selectEl.appendChild(opt);
+
+            // Add to Today's Schedule (Dec 9)
+            scheduleByDay[9].push({
+                type: 'Arrival',
+                time: timeVal,
+                guest,
+                prop: `${name} · ${room}`,
+                meta: `${guestsCount} · ${labelMap[transportType]}`,
+                propId: id,
+                stayDates: 'Dec 9 – Dec 12 (3n)',
+                guests: guestsCount,
+                channel: 'Direct',
+                transport: labelMap[transportType],
+                lockbox: `Active ${formatMinutes(baseMin - 15)}–${formatMinutes(baseMin + 105)}`,
+                cleaning: 'Ready',
+                entrySent: false,
+                notes: 'Newly added property with AI arrival sync enabled.'
+            });
+
+            // Reset form & refresh views
+            e.target.reset();
+            closeAddPropertyModal();
+            document.getElementById('header-subtitle').innerText = `My Properties · ${Object.keys(properties).length} Active`;
+            renderOverview();
+            if (selectedCalendarDay === 9) selectDay(9);
+
+            showToast('Property Added!', `${name} (${room}) is now live with AI arrival tracking.`, 'emerald');
+        }
+
+        function toggleSetting(name, enabled) {
+            showToast(
+                enabled ? 'Automation Enabled' : 'Automation Paused',
+                `${name} has been ${enabled ? 'turned on' : 'turned off'}.`,
+                enabled ? 'emerald' : 'amber'
+            );
+        }
+
+        function showToast(title, msg, color = 'emerald') {
             const toast = document.getElementById('toast');
+            const iconWrap = document.getElementById('toast-icon-wrap');
+            const icon = document.getElementById('toast-icon');
+
+            document.getElementById('toast-title').innerText = title;
+            document.getElementById('toast-msg').innerText = msg;
+
+            if (color === 'amber') {
+                iconWrap.className = 'w-7 h-7 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center flex-shrink-0 mt-0.5';
+                icon.className = 'fa-solid fa-bell';
+            } else if (color === 'blue') {
+                iconWrap.className = 'w-7 h-7 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center flex-shrink-0 mt-0.5';
+                icon.className = 'fa-solid fa-circle-info';
+            } else {
+                iconWrap.className = 'w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center flex-shrink-0 mt-0.5';
+                icon.className = 'fa-solid fa-check';
+            }
+
             toast.classList.remove('opacity-0', 'pointer-events-none', '-translate-y-6');
             toast.classList.add('translate-y-0');
-            
-            setTimeout(() => {
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
                 toast.classList.add('opacity-0', 'pointer-events-none', '-translate-y-6');
                 toast.classList.remove('translate-y-0');
-            }, 3000);
+            }, 3500);
         }
     </script>
 </body>
